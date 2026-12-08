@@ -16,6 +16,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import com.example.combatplus.item.ModItems;
 
 /**
  * 伤害拦截。
@@ -92,6 +94,42 @@ public class ShieldCombatEvents {
         if (main.is(com.example.combatplus.item.ModItems.TACTICAL_SHIELD.get())) {
             main.setDamageValue(Math.min(main.getMaxDamage(), ShieldData.WINDOW_MAX_HP - data.windowHp));
         }
+    }
+
+    /** 左键盾击：架设状态攻击实体时，额外伤害 + 击退 + 消耗 20 体力 */
+    @SubscribeEvent
+    public static void onAttackEntity(AttackEntityEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) {
+            return;
+        }
+        ShieldData data = ShieldData.get(player);
+        if (!data.shielded()) {
+            return;
+        }
+        if (player.getMainHandItem().getItem() != ModItems.TACTICAL_SHIELD.get()) {
+            return;
+        }
+        if (data.stamina < 20) {
+            player.displayClientMessage(
+                    Component.translatable("msg.combatplus.no_stamina").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        data.stamina -= 20;
+        data.lastActionTick = player.tickCount;
+
+        if (!(event.getTarget() instanceof LivingEntity target)) {
+            return;
+        }
+        target.hurt(player.damageSources().playerAttack(player), 5.0F);
+
+        // 疲劳状态下只造成伤害，不击退
+        if (!data.fatigue) {
+            Vec3 dir = target.position().subtract(player.position()).normalize().scale(1.4D);
+            target.push(dir.x, 0.42D, dir.z);
+            target.hurtMarked = true;
+        }
+        player.displayClientMessage(
+                Component.translatable("msg.combatplus.shield_bash").withStyle(ChatFormatting.YELLOW), true);
     }
 
     /** 命中头部：扣观察窗血量，碎了之后头部不再无敌 */
