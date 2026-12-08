@@ -1,6 +1,167 @@
 {
-  "parent": "item/generated",
+  "credit": "Combat Plus - Tactical Blast Shield",
+  "texture_size": [16, 16],
   "textures": {
-    "layer0": "combatplus:item/tactical_shield"
+    "plate": "combatplus:item/shield_plate",
+    "window": "combatplus:item/shield_window",
+    "handle": "combatplus:item/shield_handle",
+    "particle": "combatplus:item/shield_plate"
+  },
+  "elements": [
+    {
+      "name": "main_plate",
+      "from": [3, 1.5, 7.0],
+      "to": [13, 14.5, 8.2],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#plate"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#plate"},
+        "east":  {"uv": [0, 0, 4, 16], "texture": "#plate"},
+        "west":  {"uv": [0, 0, 4, 16], "texture": "#plate"},
+        "up":    {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "down":  {"uv": [0, 0, 16, 4], "texture": "#plate"}
+      }
+    },
+    {
+      "name": "top_rail",
+      "from": [2.4, 14.5, 6.8],
+      "to": [13.6, 15.6, 8.4],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "south": {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "up":    {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "down":  {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "east":  {"uv": [0, 0, 4, 4], "texture": "#plate"},
+        "west":  {"uv": [0, 0, 4, 4], "texture": "#plate"}
+      }
+    },
+    {
+      "name": "bottom_rail",
+      "from": [2.4, 0.4, 6.8],
+      "to": [13.6, 1.5, 8.4],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "south": {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "up":    {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "down":  {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "east":  {"uv": [0, 0, 4, 4], "texture": "#plate"},
+        "west":  {"uv": [0, 0, 4, 4], "texture": "#plate"}
+      }
+    },
+    {
+      "name": "left_rail",
+      "from": [2.2, 1.5, 6.8],
+      "to": [3.0, 14.5, 8.4],
+      "faces": {
+        "north": {"uv": [0, 0, 4, 16], "texture": "#plate"},
+        "south": {"uv": [0, 0, 4, 16], "texture": "#plate"},
+        "east":  {"uv": [0, 0, 4, 16], "texture": "#plate"},
+        "west":  {"uv": [0, 0, 4, 16], "texture": "#plate"},
+        "up":    {"uv": [0, 0, 4, 4], "texture": "#plate"},
+        "down":  {"uv": [0, 0, 4, 4], "texture": "#plate"}
+      }
+    },
+    {
+      "name": "right_rail",
+      "from": [13.0, 1.5, 6.8],
+      "to": [13.8, 14.5, 8.4],
+      "faces": {
+        "north": {"uv": [0, 0, 4, 16], "texture": "#plate"},
+        "south": {"uv": [0, 0, 4, 16], "texture": "#plate"},
+        "east":  {"uv": [0, 0, 4, 16], "texture": "#plate"},
+        "west":  {"uv": [0, 0, 4, 16], "texture": "#plate"},
+        "up":    {"uv": [0, 0, 4, 4], "texture": "#plate"},
+        "down":  {"uv": [0, 0, 4, 4], "texture": "#plate"}
+      }
+    },
+    {
+      "name": "viewport",
+      "from": [6.0, 9.4, 6.55],
+      "to": [10.0, 12.6, 7.05],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#window"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#window"},
+        "east":  {"uv": [0, 0, 4, 16], "texture": "#handle"},
+        "west":  {"uv": [0, 0, 4, 16], "texture": "#handle"},
+        "up":    {"uv": [0, 0, 16, 4], "texture": "#handle"},
+        "down":  {"uv": [0, 0, 16, 4], "texture": "#handle"}
+      }
+    },
+    {
+      "name": "viewport_frame_top",
+      "from": [5.8, 12.6, 6.5],
+      "to": [10.2, 13.0, 7.1],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "south": {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "up":    {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "down":  {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "east":  {"uv": [0, 0, 4, 4], "texture": "#plate"},
+        "west":  {"uv": [0, 0, 4, 4], "texture": "#plate"}
+      }
+    },
+    {
+      "name": "viewport_frame_bottom",
+      "from": [5.8, 9.0, 6.5],
+      "to": [10.2, 9.4, 7.1],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "south": {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "up":    {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "down":  {"uv": [0, 0, 16, 4], "texture": "#plate"},
+        "east":  {"uv": [0, 0, 4, 4], "texture": "#plate"},
+        "west":  {"uv": [0, 0, 4, 4], "texture": "#plate"}
+      }
+    },
+    {
+      "name": "grip",
+      "from": [7.2, 4.0, 8.2],
+      "to": [8.8, 11.0, 9.2],
+      "faces": {
+        "north": {"uv": [0, 0, 8, 16], "texture": "#handle"},
+        "south": {"uv": [0, 0, 8, 16], "texture": "#handle"},
+        "east":  {"uv": [0, 0, 4, 16], "texture": "#handle"},
+        "west":  {"uv": [0, 0, 4, 16], "texture": "#handle"},
+        "up":    {"uv": [0, 0, 8, 4], "texture": "#handle"},
+        "down":  {"uv": [0, 0, 8, 4], "texture": "#handle"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [0, 90, 0],
+      "translation": [10, 6, -4],
+      "scale": [1, 1, 1]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [0, 90, 0],
+      "translation": [10, 6, 12],
+      "scale": [1, 1, 1]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 180, 5],
+      "translation": [-10, 2, -10],
+      "scale": [1, 1, 1]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 180, 5],
+      "translation": [10, 2, 10],
+      "scale": [1, 1, 1]
+    },
+    "gui": {
+      "rotation": [15, -25, -5],
+      "translation": [2, 3, 0],
+      "scale": [0.65, 0.65, 0.65]
+    },
+    "ground": {
+      "translation": [0, 3, 0],
+      "scale": [0.25, 0.25, 0.25]
+    },
+    "fixed": {
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "head": {
+      "rotation": [0, 180, 0],
+      "translation": [0, 13, 7]
+    }
   }
 }
