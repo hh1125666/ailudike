@@ -7,6 +7,14 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import com.example.combatplus.client.geo.ShieldGeoRenderer;
+import software.bernie.geckolib.animatable.GeoItem;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animatable.instances.SingletonAnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.renderer.GeoItemRenderer;
+import software.bernie.geckolib.renderer.GeoRenderProvider;
+import java.util.function.Consumer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -27,7 +35,35 @@ import java.util.List;
  * 已架设 + Shift+右键  → 主动卸盾（进入 60 秒冷却）
  * 已架设 + 左键        → 盾击（20 体力），在 ShieldCombatEvents 里处理
  */
-public class RiotShieldItem extends Item {
+public class RiotShieldItem extends Item implements GeoItem {
+
+    private final AnimatableInstanceCache geoCache = new SingletonAnimatableInstanceCache(this);
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        // 目前只有静态模型，动画后续接
+    }
+
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(new GeoRenderProvider() {
+            private ShieldGeoRenderer renderer;
+
+            @Override
+            public GeoItemRenderer<?> getGeoItemRenderer() {
+                if (renderer == null) {
+                    renderer = new ShieldGeoRenderer();
+                }
+                return renderer;
+            }
+        });
+    }
+
 
     public RiotShieldItem(Properties properties) {
         super(properties);
