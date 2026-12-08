@@ -118,6 +118,14 @@ public class RiotShieldItem extends Item {
         syncFoldedVisual(player, true);
         data.switchLock = false;
         data.switchLockTicks = 0;
+
+        // 卸盾时把防爆套装与疲劳一并清除
+        data.blastSuit = false;
+        data.blastSuitTicks = 0;
+        data.fatigue = false;
+        player.removeEffect(ModEffects.BLAST_SUIT);
+        player.removeEffect(ModEffects.FATIGUE);
+
         if (applyCooldown) {
             data.cooldown = ShieldData.COOLDOWN_TICKS;
         }
