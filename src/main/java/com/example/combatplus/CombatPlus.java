@@ -2,7 +2,6 @@ package com.example.combatplus;
 
 import com.example.combatplus.effect.ModEffects;
 import com.example.combatplus.item.ModItems;
-import com.example.combatplus.net.ModNetworking;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -43,6 +42,5 @@ public class CombatPlus {
         ModItems.REGISTER.register(modBus);
         ModEffects.REGISTER.register(modBus);
         TABS.register(modBus);
-        modBus.addListener(ModNetworking::register);
     }
 }
