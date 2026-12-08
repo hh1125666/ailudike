@@ -86,10 +86,19 @@ public class ShieldCombatEvents {
         }
     }
 
+    /** 把观察窗血量映射到物品耐久，客户端据此切换碎玻璃模型 */
+    private static void syncDamageToItem(Player player, ShieldData data) {
+        net.minecraft.world.item.ItemStack main = player.getMainHandItem();
+        if (main.is(com.example.combatplus.item.ModItems.TACTICAL_SHIELD.get())) {
+            main.setDamageValue(Math.min(main.getMaxDamage(), ShieldData.WINDOW_MAX_HP - data.windowHp));
+        }
+    }
+
     /** 命中头部：扣观察窗血量，碎了之后头部不再无敌 */
     private static void hitWindow(Player player, ShieldData data, float amount) {
         int dmg = Math.max(1, Math.round(amount * 10.0F));
         data.windowHp = Math.max(0, data.windowHp - dmg);
+        syncDamageToItem(player, data);
 
         if (data.windowHp > 0) {
             player.displayClientMessage(
