@@ -26,7 +26,7 @@ public class ModEffects {
                 {
                     addAttributeModifier(Attributes.MOVEMENT_SPEED,
                             ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "fatigue_slow"),
-                            -0.9D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                            -0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
                 }
             });
 }
