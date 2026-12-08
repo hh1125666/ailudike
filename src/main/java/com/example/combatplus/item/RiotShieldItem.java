@@ -10,10 +10,11 @@ import net.minecraft.world.item.Item;
 import com.example.combatplus.client.geo.ShieldGeoRenderer;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animatable.instances.SingletonAnimatableInstanceCache;
+import software.bernie.geckolib.animatable.instance.SingletonAnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
-import software.bernie.geckolib.renderer.GeoRenderProvider;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import software.bernie.geckolib.animatable.client.GeoRenderProvider;
 import java.util.function.Consumer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -55,7 +56,7 @@ public class RiotShieldItem extends Item implements GeoItem {
             private ShieldGeoRenderer renderer;
 
             @Override
-            public GeoItemRenderer<?> getGeoItemRenderer() {
+            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
                 if (renderer == null) {
                     renderer = new ShieldGeoRenderer();
                 }
