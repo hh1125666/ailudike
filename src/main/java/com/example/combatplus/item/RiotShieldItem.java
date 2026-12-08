@@ -10,6 +10,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.Vec3;
 
 import com.example.combatplus.effect.ModEffects;
@@ -61,6 +63,7 @@ public class RiotShieldItem extends Item {
                 return InteractionResultHolder.success(stack);
             }
             data.deployed = true;
+            syncFoldedVisual(player, false);
             data.stamina = Math.max(data.stamina, ShieldData.MAX_STAMINA / 2);
 
             if (!data.blastSuit) {
@@ -102,8 +105,17 @@ public class RiotShieldItem extends Item {
         return InteractionResultHolder.success(stack);
     }
 
+    /** 折叠/展开视觉切换：未架设 = 折叠态 */
+    public static void syncFoldedVisual(Player player, boolean folded) {
+        ItemStack stack = player.getMainHandItem();
+        if (stack.getItem() == ModItems.TACTICAL_SHIELD.get()) {
+            CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean("folded", folded));
+        }
+    }
+
     public static void lowerShield(Player player, ShieldData data, boolean applyCooldown) {
         data.deployed = false;
+        syncFoldedVisual(player, true);
         data.switchLock = false;
         data.switchLockTicks = 0;
         if (applyCooldown) {
