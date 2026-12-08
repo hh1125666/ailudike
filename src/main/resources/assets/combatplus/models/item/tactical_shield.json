@@ -5863,6 +5863,12 @@
   "overrides": [
     {
       "predicate": {
+        "combatplus:folded": 1
+      },
+      "model": "combatplus:item/tactical_shield_folded"
+    },
+    {
+      "predicate": {
         "damage": 0.999
       },
       "model": "combatplus:item/tactical_shield_broken"
