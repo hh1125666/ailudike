@@ -3,7 +3,7 @@ package com.example.combatplus.item;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -32,12 +32,13 @@ public class RiotShieldItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
         if (hand != InteractionHand.MAIN_HAND) {
-            return InteractionResult.PASS;
+            return InteractionResultHolder.pass(stack);
         }
         if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(stack);
         }
 
         ShieldData data = ShieldData.get(player);
@@ -45,10 +46,10 @@ public class RiotShieldItem extends Item {
         // ---- 主动卸盾 ----
         if (player.isShiftKeyDown()) {
             if (!data.deployed) {
-                return InteractionResult.SUCCESS;
+                return InteractionResultHolder.success(stack);
             }
             lowerShield(player, data, true);
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(stack);
         }
 
         // ---- 未架设：开盾 ----
@@ -57,7 +58,7 @@ public class RiotShieldItem extends Item {
                 int sec = (data.cooldown + 19) / 20;
                 player.displayClientMessage(
                         Component.translatable("msg.combatplus.cooldown", sec).withStyle(ChatFormatting.RED), true);
-                return InteractionResult.SUCCESS;
+                return InteractionResultHolder.success(stack);
             }
             data.deployed = true;
             data.stamina = Math.max(data.stamina, ShieldData.MAX_STAMINA / 2);
@@ -71,17 +72,17 @@ public class RiotShieldItem extends Item {
             }
             player.displayClientMessage(
                     Component.translatable("msg.combatplus.shield_up").withStyle(ChatFormatting.GREEN), true);
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(stack);
         }
 
         // ---- 已架设：冲刺撞击 ----
         if (data.switchLock) {
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(stack);
         }
         if (data.stamina < 30) {
             player.displayClientMessage(
                     Component.translatable("msg.combatplus.no_stamina").withStyle(ChatFormatting.RED), true);
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(stack);
         }
         data.stamina -= 30;
         data.lastActionTick = player.tickCount;
@@ -98,7 +99,7 @@ public class RiotShieldItem extends Item {
 
         player.displayClientMessage(
                 Component.translatable("msg.combatplus.shield_bash").withStyle(ChatFormatting.YELLOW), true);
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(stack);
     }
 
     public static void lowerShield(Player player, ShieldData data, boolean applyCooldown) {
@@ -125,7 +126,7 @@ public class RiotShieldItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.combatplus.shield.1").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.combatplus.shield.2").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.combatplus.shield.3").withStyle(ChatFormatting.DARK_AQUA));
