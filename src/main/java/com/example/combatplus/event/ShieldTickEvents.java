@@ -99,7 +99,7 @@ public class ShieldTickEvents {
         }
     }
 
-    /** 架设时跳跃高度压到 0.5 格 */
+    /** 只有持盾架设时才压低跳跃高度，疲劳不碰跳跃 */
     private static void tickJumpLimit(Player player, ShieldData data) {
         AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
         if (jump == null) {
