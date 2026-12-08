@@ -1,0 +1,81 @@
+package com.example.combatplus.item;
+
+import net.minecraft.world.entity.player.Player;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * 玩家盾牌状态（服务端权威）。
+ * 重启服务器会重置——盾牌状态是瞬时状态，可接受。
+ */
+public class ShieldData {
+
+    public static final int MAX_STAMINA = 100;
+    public static final int WINDOW_MAX_HP = 150;
+
+    public static final int COOLDOWN_TICKS = 60 * 20;       // 60 秒冷却
+    public static final int SWITCH_LOCK_TICKS = 10;         // 0.5 秒前后摇
+    public static final int BLAST_SUIT_TICKS = 3 * 60 * 20; // 3 分钟
+    public static final int STAMINA_REGEN_DELAY = 20;       // 停手 1 秒后恢复
+    public static final int STAMINA_REGEN_PER_SEC = 10;
+
+    private static final Map<UUID, ShieldData> SERVER = new ConcurrentHashMap<>();
+
+    // ---- 持久状态 ----
+    public boolean deployed;        // 架设中
+    public boolean switchLock;      // 切枪前后摇
+    public boolean blastSuit;       // 防爆套装生效
+    public boolean fatigue;         // 疲劳
+
+    public int windowHp = WINDOW_MAX_HP;
+    public int stamina = MAX_STAMINA;
+    public int cooldown;
+    public int blastSuitTicks;
+    public int switchLockTicks;
+    public int lastActionTick;
+    public int kills;
+    public int lastKillTick;
+
+    // ---- 内部追踪（不持久）----
+    public boolean wasHolding;      // 上一 tick 是否手持盾牌
+    public boolean resumeAfterSwitch; // 切回盾后是否要自动恢复架设
+    public int lastWindowSyncTick;
+
+    public static ShieldData get(Player player) {
+        return SERVER.computeIfAbsent(player.getUUID(), k -> new ShieldData());
+    }
+
+    public static void remove(UUID id) {
+        SERVER.remove(id);
+    }
+
+    public void reset() {
+        deployed = false;
+        switchLock = false;
+        blastSuit = false;
+        fatigue = false;
+        windowHp = WINDOW_MAX_HP;
+        stamina = MAX_STAMINA;
+        cooldown = 0;
+        blastSuitTicks = 0;
+        switchLockTicks = 0;
+        kills = 0;
+        wasHolding = false;
+        resumeAfterSwitch = false;
+    }
+
+    public boolean windowBroken() {
+        return windowHp <= 0;
+    }
+
+    /** 有效防护：架设中且不在前后摇 */
+    public boolean shielded() {
+        return deployed && !switchLock;
+    }
+
+    public float staminaRatio() {
+        return stamina / (float) MAX_STAMINA;
+    }
+}

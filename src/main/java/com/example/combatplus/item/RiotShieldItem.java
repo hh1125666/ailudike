@@ -1,0 +1,134 @@
+package com.example.combatplus.item;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import com.example.combatplus.effect.ModEffects;
+import com.example.combatplus.util.ShieldUtil;
+
+import java.util.List;
+
+/**
+ * 战术防爆盾本体。
+ *
+ * 未架设 + 右键        → 架设（松手不取消），首次触发防爆套装
+ * 已架设 + 右键        → 冲刺撞击（30 体力）
+ * 已架设 + Shift+右键  → 主动卸盾（进入 60 秒冷却）
+ * 已架设 + 左键        → 盾击（20 体力），在 ShieldCombatEvents 里处理
+ */
+public class RiotShieldItem extends Item {
+
+    public RiotShieldItem(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+
+        ShieldData data = ShieldData.get(player);
+
+        // ---- 主动卸盾 ----
+        if (player.isShiftKeyDown()) {
+            if (!data.deployed) {
+                return InteractionResult.SUCCESS;
+            }
+            lowerShield(player, data, true);
+            return InteractionResult.SUCCESS;
+        }
+
+        // ---- 未架设：开盾 ----
+        if (!data.deployed) {
+            if (data.cooldown > 0) {
+                int sec = (data.cooldown + 19) / 20;
+                player.displayClientMessage(
+                        Component.translatable("msg.combatplus.cooldown", sec).withStyle(ChatFormatting.RED), true);
+                return InteractionResult.SUCCESS;
+            }
+            data.deployed = true;
+            data.stamina = Math.max(data.stamina, ShieldData.MAX_STAMINA / 2);
+
+            if (!data.blastSuit) {
+                data.blastSuit = true;
+                data.blastSuitTicks = ShieldData.BLAST_SUIT_TICKS;
+                player.addEffect(new MobEffectInstance(ModEffects.BLAST_SUIT, ShieldData.BLAST_SUIT_TICKS, 0, false, false, true));
+                player.displayClientMessage(
+                        Component.translatable("msg.combatplus.blast_suit_on").withStyle(ChatFormatting.AQUA), true);
+            }
+            player.displayClientMessage(
+                    Component.translatable("msg.combatplus.shield_up").withStyle(ChatFormatting.GREEN), true);
+            return InteractionResult.SUCCESS;
+        }
+
+        // ---- 已架设：冲刺撞击 ----
+        if (data.switchLock) {
+            return InteractionResult.SUCCESS;
+        }
+        if (data.stamina < 30) {
+            player.displayClientMessage(
+                    Component.translatable("msg.combatplus.no_stamina").withStyle(ChatFormatting.RED), true);
+            return InteractionResult.SUCCESS;
+        }
+        data.stamina -= 30;
+        data.lastActionTick = player.tickCount;
+
+        Vec3 look = player.getLookAngle().scale(1.35D);
+        player.setDeltaMovement(look.x, player.getDeltaMovement().y * 0.2D + 0.12D, look.z);
+        player.hurtMarked = true;
+
+        if (!data.fatigue) {
+            ShieldUtil.hitInFront(player, 60.0D, 3.0F, 0.9D);
+        } else {
+            ShieldUtil.hitInFront(player, 60.0D, 3.0F, 0.0D);
+        }
+
+        player.displayClientMessage(
+                Component.translatable("msg.combatplus.shield_bash").withStyle(ChatFormatting.YELLOW), true);
+        return InteractionResult.SUCCESS;
+    }
+
+    public static void lowerShield(Player player, ShieldData data, boolean applyCooldown) {
+        data.deployed = false;
+        data.switchLock = false;
+        data.switchLockTicks = 0;
+        if (applyCooldown) {
+            data.cooldown = ShieldData.COOLDOWN_TICKS;
+        }
+        player.displayClientMessage(
+                Component.translatable("msg.combatplus.shield_lowered").withStyle(ChatFormatting.YELLOW), true);
+    }
+
+    /** 架设状态下禁止丢弃 */
+    @Override
+    public boolean onDroppedByPlayer(ItemStack item, Player player) {
+        ShieldData data = ShieldData.get(player);
+        if (data.deployed) {
+            player.displayClientMessage(
+                    Component.translatable("msg.combatplus.cannot_drop").withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        return true;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.combatplus.shield.1").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.combatplus.shield.2").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.combatplus.shield.3").withStyle(ChatFormatting.DARK_AQUA));
+        super.appendHoverText(stack, context, tooltip, flag);
+    }
+}

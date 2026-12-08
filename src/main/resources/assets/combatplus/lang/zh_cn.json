@@ -1,0 +1,24 @@
+{
+  "itemGroup.combatplus": "战斗增强",
+  "item.combatplus.tactical_shield": "战术防爆盾（深蓝盾构）",
+  "effect.combatplus.blast_suit": "防爆套装",
+  "effect.combatplus.fatigue": "疲劳",
+
+  "tooltip.combatplus.shield.1": "右键：架设 / 冲刺撞击",
+  "tooltip.combatplus.shield.2": "Shift + 右键：主动卸盾（60 秒冷却）",
+  "tooltip.combatplus.shield.3": "架设期间正面 90° 免疫，头部靠观察窗抵挡",
+
+  "msg.combatplus.shield_up": "盾牌已架设",
+  "msg.combatplus.shield_down": "盾牌已收起",
+  "msg.combatplus.shield_lowered": "已卸盾，进入冷却",
+  "msg.combatplus.cooldown": "冷却中：%s 秒",
+  "msg.combatplus.cannot_drop": "架设状态下无法丢弃盾牌",
+  "msg.combatplus.no_stamina": "体力不足",
+  "msg.combatplus.blast_suit_on": "防爆套装已启动（3 分钟）",
+  "msg.combatplus.fatigue_on": "套装失效，进入疲劳状态",
+  "msg.combatplus.armor_low": "%s 耐久过低",
+  "msg.combatplus.window_hit": "观察窗受击：%s / %s",
+  "msg.combatplus.window_broken": "观察窗碎裂！头部防护失效",
+  "msg.combatplus.shield_bash": "盾击",
+  "msg.combatplus.combo": "%s 达成 %s 连杀！"
+}

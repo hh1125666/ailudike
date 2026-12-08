@@ -1,0 +1,16 @@
+package com.example.combatplus.item;
+
+import com.example.combatplus.CombatPlus;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public class ModItems {
+
+    public static final DeferredRegister.Items REGISTER = DeferredRegister.createItems(CombatPlus.MODID);
+
+    public static final DeferredItem<Item> TACTICAL_SHIELD = REGISTER.registerItem(
+            "tactical_shield",
+            RiotShieldItem::new,
+            new Item.Properties().stacksTo(1).durability(1200));
+}
