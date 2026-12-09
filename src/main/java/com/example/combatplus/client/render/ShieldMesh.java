@@ -14,7 +14,7 @@ public final class ShieldMesh {
     public static final float BOTTOM = -6.6f;
     public static final float RADIUS = 9.0f;
     public static final float HALF_ANGLE = 45f;   // 总张开 90°
-    public static final float THICK = 3.20f;
+    public static final float THICK = 1.30f;
     public static final int SEGS = 13;
 
     private ShieldMesh() {}
@@ -100,6 +100,13 @@ public final class ShieldMesh {
         quad(vc, m, light, overlay, r * 0.6f, g * 0.6f, b * 0.6f,
                 x0, y0, z0 - THICK, x1, y0, z1 - THICK,
                 x1, y0, z1 + THICK, x0, y0, z0 + THICK);
+        // 左右侧面：把正反两面之间的空腔封死
+        quad(vc, m, light, overlay, r * 0.55f, g * 0.55f, b * 0.55f,
+                x0, y1, z0 - THICK, x0, y1, z0 + THICK,
+                x0, y0, z0 + THICK, x0, y0, z0 - THICK);
+        quad(vc, m, light, overlay, r * 0.55f, g * 0.55f, b * 0.55f,
+                x1, y1, z1 - THICK, x1, y1, z1 + THICK,
+                x1, y0, z1 + THICK, x1, y0, z1 - THICK);
     }
 
     /** 观察窗（深色玻璃） */
