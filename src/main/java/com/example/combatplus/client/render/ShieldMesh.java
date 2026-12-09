@@ -12,10 +12,10 @@ public final class ShieldMesh {
     public static final float HALF_W = 6.3f;
     public static final float TOP = 6.6f;
     public static final float BOTTOM = -6.6f;
-    public static final float RADIUS = 13.0f;
-    public static final float HALF_ANGLE = 32f;
+    public static final float RADIUS = 9.0f;
+    public static final float HALF_ANGLE = 65f;   // 总张开 130°
     public static final float THICK = 0.65f;
-    public static final int SEGS = 9;
+    public static final int SEGS = 13;
 
     private ShieldMesh() {}
 
