@@ -6,6 +6,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import java.util.function.Consumer;
@@ -39,6 +40,28 @@ public class RiotShieldItem extends Item {
 
     public RiotShieldItem(Properties properties) {
         super(properties);
+    }
+
+    /** 架设状态下盾牌被挪出主手（背包拖动、快捷键交换）就立刻弹回主手 */
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (level.isClientSide || !(entity instanceof Player player)) {
+            return;
+        }
+        ShieldData data = ShieldData.get(player);
+        if (!data.deployed) {
+            return;
+        }
+        int mainSlot = player.getInventory().selected;
+        if (slot == mainSlot) {
+            return;
+        }
+        // 被挪走了：塞回主手，原位置清空
+        ItemStack moved = stack.copy();
+        player.getInventory().items.set(slot, ItemStack.EMPTY);
+        player.getInventory().items.set(mainSlot, moved);
+        player.displayClientMessage(
+                Component.translatable("msg.combatplus.cannot_move").withStyle(ChatFormatting.RED), true);
     }
 
     @Override
