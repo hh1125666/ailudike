@@ -89,7 +89,7 @@ public class ThirdPersonShieldRenderer {
         }
         float side = sideAnim;
 
-        pose.translate(0.48f * side, 0.0, -0.48f + 0.12f * side);
+        pose.translate(0.48f * side, 0.0, 0.62f - 0.14f * side);   // +Z = 身前
         if (side > 0f) {
             pose.mulPose(Axis.YP.rotationDegrees(-32f * side));
         }
@@ -102,7 +102,7 @@ public class ThirdPersonShieldRenderer {
         // 窗口缩小到只露头部（宽 ±1.3 单位，高 2.2~4.6）
         // 窗口只够露出头部
         ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f,
-                1.05f, 4.4f, 1.9f);
+                1.15f, 3.3f, 0.1f);
         ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
         ShieldMesh.drawGrille(vc, m, light, ov);
 
