@@ -96,7 +96,8 @@ public class FirstPersonShieldRenderer {
         pose.pushPose();
 
         // 只有跑步且在地面才侧移，起跳回正
-        boolean shiftSide = player.isSprinting() && player.onGround();
+        double fspeed = player.getDeltaMovement().horizontalDistanceSqr();
+        boolean shiftSide = (player.isSprinting() || fspeed > 0.02D) && player.onGround();
         sideAnim += ((shiftSide ? 1f : 0f) - sideAnim) * 0.20f;
         if (sideAnim < 0.01f) {
             sideAnim = 0f;
