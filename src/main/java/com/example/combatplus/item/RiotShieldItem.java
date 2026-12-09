@@ -79,16 +79,28 @@ public class RiotShieldItem extends Item implements GeoItem {
         if (level.isClientSide) {
             return InteractionResultHolder.success(stack);
         }
+        handleUse(player);
+        return InteractionResultHolder.success(stack);
+    }
 
+    /** 右键统一入口：开盾 / 卸盾 / 冲刺。方块与实体交互被拦截后也会走到这里。 */
+    public static void handleUse(Player player) {
+        if (player.level().isClientSide) {
+            return;
+        }
+        ItemStack stack = player.getMainHandItem();
+        if (stack.getItem() != ModItems.TACTICAL_SHIELD.get()) {
+            return;
+        }
         ShieldData data = ShieldData.get(player);
 
         // ---- 主动卸盾 ----
         if (player.isShiftKeyDown()) {
             if (!data.deployed) {
-                return InteractionResultHolder.success(stack);
+                return;
             }
             lowerShield(player, data, true);
-            return InteractionResultHolder.success(stack);
+            return;
         }
 
         // ---- 未架设：开盾 ----
@@ -97,7 +109,7 @@ public class RiotShieldItem extends Item implements GeoItem {
                 int sec = (data.cooldown + 19) / 20;
                 player.displayClientMessage(
                         Component.translatable("msg.combatplus.cooldown", sec).withStyle(ChatFormatting.RED), true);
-                return InteractionResultHolder.success(stack);
+                return;
             }
             data.deployed = true;
             syncFoldedVisual(player, false);
@@ -112,19 +124,26 @@ public class RiotShieldItem extends Item implements GeoItem {
             }
             player.displayClientMessage(
                     Component.translatable("msg.combatplus.shield_up").withStyle(ChatFormatting.GREEN), true);
-            return InteractionResultHolder.success(stack);
+            return;
         }
 
         // ---- 已架设：冲刺撞击 ----
         if (data.switchLock) {
-            return InteractionResultHolder.success(stack);
+            return;
+        }
+        if (data.dashCooldown > 0) {
+            player.displayClientMessage(
+                    Component.translatable("msg.combatplus.dash_cd",
+                            (data.dashCooldown + 19) / 20).withStyle(ChatFormatting.RED), true);
+            return;
         }
         if (data.stamina < 30) {
             player.displayClientMessage(
                     Component.translatable("msg.combatplus.no_stamina").withStyle(ChatFormatting.RED), true);
-            return InteractionResultHolder.success(stack);
+            return;
         }
         data.stamina -= 30;
+        data.dashCooldown = ShieldData.DASH_COOLDOWN;
         data.lastActionTick = player.tickCount;
 
         Vec3 look = player.getLookAngle().scale(1.35D);
@@ -139,7 +158,6 @@ public class RiotShieldItem extends Item implements GeoItem {
 
         player.displayClientMessage(
                 Component.translatable("msg.combatplus.shield_bash").withStyle(ChatFormatting.YELLOW), true);
-        return InteractionResultHolder.success(stack);
     }
 
     /** 折叠/展开视觉切换：未架设 = 折叠态 */
@@ -160,6 +178,7 @@ public class RiotShieldItem extends Item implements GeoItem {
         data.blastSuit = false;
         data.blastSuitTicks = 0;
         data.fatigue = false;
+        data.resumeAfterSwitch = false;
         player.removeEffect(ModEffects.BLAST_SUIT);
         player.removeEffect(ModEffects.FATIGUE);
 
