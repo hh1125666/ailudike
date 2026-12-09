@@ -32,6 +32,8 @@ public class ThirdPersonShieldRenderer {
     private static ItemStack hidden = ItemStack.EMPTY;
     /** 0 = 正前方，1 = 右侧，用于走路↔跑步的平滑过渡 */
     private static float sideAnim = 0f;
+    /** 举盾过渡：0 = 收起，1 = 架设 */
+    private static float raiseAnim = 0f;
 
     /** 渲染前把主手物品藏起来，原版就不会再画一个手持盾 */
     @SubscribeEvent
@@ -64,17 +66,20 @@ public class ThirdPersonShieldRenderer {
         if (player != Minecraft.getInstance().player) {
             return;
         }
-        if (!ClientShieldState.deployed) {
-            return;
-        }
-
         PoseStack pose = event.getPoseStack();
         MultiBufferSource buffer = event.getMultiBufferSource();
         int light = event.getPackedLight();
 
+        raiseAnim += ((ClientShieldState.deployed ? 1f : 0f) - raiseAnim) * 0.25f;
+        if (raiseAnim <= 0.02f) {
+            raiseAnim = 0f;
+            return;   // 完全收起就不画
+        }
+        float ease = raiseAnim * raiseAnim * (3 - 2 * raiseAnim);
+
         pose.pushPose();
         // 站到玩家身上，再按头部朝向旋转
-        pose.translate(0.0, 1.42, 0.0);   // 头部高度
+        pose.translate(0.0, 1.42 - (1f - ease) * 0.9f, 0.0);   // 收起时从下方滑入   // 头部高度
         // 跟随角色身体的朝向（不是相机视角），并做插值避免抖动
         float partial = event.getPartialTick();
         float bodyYaw = player.yBodyRotO + (player.yBodyRot - player.yBodyRotO) * partial;
@@ -92,7 +97,7 @@ public class ThirdPersonShieldRenderer {
         if (side > 0f) {
             pose.mulPose(Axis.YP.rotationDegrees(-12f * side));
         }
-        pose.scale(0.150f, 0.150f, 0.150f);
+        pose.scale(-0.150f * ease, 0.150f * ease, 0.150f * ease);   // X 取负：凹面贴身体
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(TEX));
         Matrix4f m = pose.last().pose();
