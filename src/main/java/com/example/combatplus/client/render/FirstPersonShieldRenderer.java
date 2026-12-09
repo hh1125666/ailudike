@@ -32,6 +32,8 @@ public class FirstPersonShieldRenderer {
     private static boolean logged = false;
     /** 0 = 完全收起，1 = 完全架设，每帧向目标插值 */
     private static float animProgress = 0f;
+    /** 0 = 正前，1 = 右侧，跑步切盾的过渡 */
+    private static float sideAnim = 0f;
 
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
@@ -93,16 +95,22 @@ public class FirstPersonShieldRenderer {
 
         pose.pushPose();
 
+        // 只有跑步且在地面才侧移，起跳回正
+        boolean shiftSide = player.isSprinting() && player.onGround();
+        sideAnim += ((shiftSide ? 1f : 0f) - sideAnim) * 0.20f;
+        if (sideAnim < 0.01f) {
+            sideAnim = 0f;
+        }
+        float side = sideAnim;
+
         // 镜头坐标系：-Z 向前
-        // 站立 x=0，奔跑 x=0.29（屏幕宽度的 1/5）
-        float targetX = sprinting ? 0.42f : 0.0f;
-        float baseX = targetX * ease;
+        float baseX = 0.42f * side * ease;
         float baseY = 0.07f - (1f - ease) * 0.80f;   // 收起时沉到屏幕下方
         float baseZ = -0.90f + (1f - ease) * 0.30f;  // 0.9 格距离，有明显纵深
 
         pose.translate(baseX + bobX, baseY + bobY, baseZ);
-        if (sprinting) {
-            pose.mulPose(Axis.YP.rotationDegrees(-22f * ease));
+        if (side > 0f) {
+            pose.mulPose(Axis.YP.rotationDegrees(-28f * side * ease));
         }
         pose.mulPose(Axis.XP.rotationDegrees(4f + pitchDeg + (1f - ease) * 35f));
         if (rollDeg != 0f) {
