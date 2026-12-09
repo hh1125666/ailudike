@@ -104,13 +104,13 @@ public class FirstPersonShieldRenderer {
         float side = sideAnim;
 
         // 镜头坐标系：-Z 向前
-        float baseX = 0.42f * side * ease;
+        float baseX = 0.58f * side * ease;
         float baseY = 0.07f - (1f - ease) * 0.80f;   // 收起时沉到屏幕下方
         float baseZ = -0.90f + (1f - ease) * 0.30f;  // 0.9 格距离，有明显纵深
 
         pose.translate(baseX + bobX, baseY + bobY, baseZ);
         if (side > 0f) {
-            pose.mulPose(Axis.YP.rotationDegrees(-28f * side * ease));
+            pose.mulPose(Axis.YP.rotationDegrees(-34f * side * ease));
         }
         pose.mulPose(Axis.XP.rotationDegrees(4f + pitchDeg + (1f - ease) * 35f));
         if (rollDeg != 0f) {
