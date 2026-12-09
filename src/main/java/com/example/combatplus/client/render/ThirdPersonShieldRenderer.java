@@ -86,7 +86,8 @@ public class ThirdPersonShieldRenderer {
         pose.mulPose(Axis.YP.rotationDegrees(180f - bodyYaw));   // 与实体渲染一致
 
         // 跑步且在地面才移到右侧；起跳自动回正
-        boolean sprinting = player.isSprinting() && player.onGround();
+        double speed2 = player.getDeltaMovement().horizontalDistanceSqr();
+        boolean sprinting = (player.isSprinting() || speed2 > 0.02D) && player.onGround();
         sideAnim += ((sprinting ? 1f : 0f) - sideAnim) * 0.22f;
         if (sideAnim < 0.01f) {
             sideAnim = 0f;
