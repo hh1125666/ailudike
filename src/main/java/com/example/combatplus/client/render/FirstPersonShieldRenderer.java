@@ -105,10 +105,16 @@ public class FirstPersonShieldRenderer {
 
         // 镜头坐标系：-Z 向前
         float baseX = 1.25f * side * ease;
+        // 撞击：向前顶一下，随后衰减
+        ClientShieldState.punchAnim *= 0.80f;
+        if (ClientShieldState.punchAnim < 0.01f) {
+            ClientShieldState.punchAnim = 0f;
+        }
+        float push = ClientShieldState.punchAnim * 0.20f;
         float baseY = 0.07f - (1f - ease) * 0.80f;   // 收起时沉到屏幕下方
         float baseZ = -0.90f + (1f - ease) * 0.30f;  // 0.9 格距离，有明显纵深
 
-        pose.translate(baseX + bobX, baseY + bobY, baseZ);
+        pose.translate(baseX + bobX, baseY + bobY, baseZ - push);
         if (side > 0f) {
             pose.mulPose(Axis.YP.rotationDegrees(-34f * side * ease));
         }
