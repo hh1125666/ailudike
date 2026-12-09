@@ -28,8 +28,9 @@ public final class ShieldUtil {
         return cos >= Math.cos(half);
     }
 
-    /** 对前方扇形内的生物造成伤害并可击退，返回命中数量 */
-    public static int hitInFront(Player player, double angleDeg, float damage, double knockback) {
+    /** 对前方扇形内的生物造成伤害并可击退，返回命中数量（hitSet 非空时跳过已命中目标） */
+    public static int hitInFront(Player player, double angleDeg, float damage, double knockback,
+                                 java.util.Set<java.util.UUID> hitSet) {
         List<Entity> targets = player.level().getEntities(player,
                 player.getBoundingBox().inflate(2.5D, 1.0D, 2.5D),
                 e -> e instanceof LivingEntity && e != player && e.isAlive());
@@ -38,9 +39,15 @@ public final class ShieldUtil {
             if (!inFrontSector(player, e, angleDeg)) {
                 continue;
             }
+            if (hitSet != null && hitSet.contains(e.getUUID())) {
+                continue;
+            }
             LivingEntity le = (LivingEntity) e;
             if (le.hurt(player.damageSources().playerAttack(player), damage)) {
                 hit++;
+                if (hitSet != null) {
+                    hitSet.add(e.getUUID());
+                }
                 if (knockback > 0) {
                     Vec3 dir = e.position().subtract(player.position()).normalize().scale(knockback);
                     e.push(dir.x, 0.35D, dir.z);
@@ -49,6 +56,10 @@ public final class ShieldUtil {
             }
         }
         return hit;
+    }
+
+    public static int hitInFront(Player player, double angleDeg, float damage, double knockback) {
+        return hitInFront(player, angleDeg, damage, knockback, null);
     }
 
     /** 火焰 / 爆炸 / 魔法视为元素伤害：无视盾牌无敌，只享受 50% 减免 */
