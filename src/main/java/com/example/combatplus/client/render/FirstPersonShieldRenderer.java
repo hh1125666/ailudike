@@ -80,13 +80,15 @@ public class FirstPersonShieldRenderer {
                 && player.onGround();
         float bobY = 0f, bobX = 0f, rollDeg = 0f, pitchDeg = 0f;
         if (moving) {
-            // 跑步幅度和频率都更大
-            float amp = sprinting ? 0.020f : 0.0075f;
-            float freq = sprinting ? 0.85f : 0.42f;
-            bobY = (float) Math.sin(time * freq) * amp;
-            bobX = (float) Math.cos(time * freq * 0.5) * amp * 0.6f;
-            rollDeg = (float) Math.sin(time * freq * 0.5) * (sprinting ? 2.2f : 0.8f);
-            pitchDeg = (float) Math.cos(time * freq) * (sprinting ? 1.6f : 0.6f);
+            // 直接吃原版行走动画的相位，跟手臂和腿同步，不会各晃各的
+            float walkPos = player.walkAnimation.position(partial);
+            float walkSpeed = Math.min(1f, player.walkAnimation.speed(partial));
+            float amp = (sprinting ? 0.020f : 0.008f) * walkSpeed;
+            float phase = walkPos * (float) Math.PI * 2f;
+            bobY = (float) Math.cos(phase) * amp;
+            bobX = (float) Math.sin(phase * 0.5f) * amp * 0.45f;
+            rollDeg = (float) Math.sin(phase * 0.5f) * (sprinting ? 2.0f : 0.8f) * walkSpeed;
+            pitchDeg = (float) Math.cos(phase) * (sprinting ? 1.4f : 0.5f) * walkSpeed;
         }
         bobY *= ease;
         bobX *= ease;
