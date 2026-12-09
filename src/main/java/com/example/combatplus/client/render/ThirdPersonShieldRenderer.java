@@ -93,7 +93,12 @@ public class ThirdPersonShieldRenderer {
         }
         float side = sideAnim;
 
-        pose.translate(1.18f * side, 0.0, -0.62f + 0.30f * side);   // 贴到身体右侧
+        ClientShieldState.punchAnim *= 0.80f;
+        if (ClientShieldState.punchAnim < 0.01f) {
+            ClientShieldState.punchAnim = 0f;
+        }
+        float push = ClientShieldState.punchAnim * 0.22f;
+        pose.translate(1.18f * side, 0.0, -0.62f + 0.30f * side - push);   // 贴右侧，撞击前顶
         if (side > 0f) {
             pose.mulPose(Axis.YP.rotationDegrees(-12f * side));
         }
