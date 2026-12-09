@@ -72,8 +72,14 @@ public class ThirdPersonShieldRenderer {
 
         pose.pushPose();
         // 身前：胸前高度，前方 0.45 格
-        // 覆盖全身：中心 1.2 格高，宽高约 2 格，观察窗落在头部
-        pose.translate(0.0, 1.20, -0.46);
+        // 站立：正前方包裹；奔跑：挪到角色左侧前方
+        boolean sprinting = player.isSprinting();
+        if (sprinting) {
+            pose.translate(-0.42, 1.20, -0.34);
+            pose.mulPose(Axis.YP.rotationDegrees(-25f));
+        } else {
+            pose.translate(0.0, 1.20, -0.46);
+        }
         pose.scale(0.150f, 0.150f, 0.150f);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entitySolid(TEX));
