@@ -96,44 +96,12 @@ public class ShieldCombatEvents {
         }
     }
 
-    /** 左键盾击：架设状态攻击实体时，额外伤害 + 击退 + 消耗 20 体力 */
+    /** 左键打实体：交给统一的盾击逻辑（120° 2 格） */
     @SubscribeEvent
     public static void onAttackEntity(AttackEntityEvent event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) {
-            return;
+        if (event.getEntity() instanceof Player player && !player.level().isClientSide) {
+            RiotShieldItem.doBash(player);
         }
-        ShieldData data = ShieldData.get(player);
-        if (!data.shielded()) {
-            return;
-        }
-        if (player.getMainHandItem().getItem() != ModItems.TACTICAL_SHIELD.get()) {
-            return;
-        }
-        if (data.bashCooldown > 0) {
-            return;
-        }
-        if (data.stamina < 20) {
-            player.displayClientMessage(
-                    Component.translatable("msg.combatplus.no_stamina").withStyle(ChatFormatting.RED), true);
-            return;
-        }
-        data.stamina -= 20;
-        data.bashCooldown = ShieldData.BASH_COOLDOWN;
-        data.lastActionTick = player.tickCount;
-
-        if (!(event.getTarget() instanceof LivingEntity target)) {
-            return;
-        }
-        target.hurt(player.damageSources().playerAttack(player), 5.0F);
-
-        // 疲劳状态下只造成伤害，不击退
-        if (!data.fatigue) {
-            Vec3 dir = target.position().subtract(player.position()).normalize().scale(1.4D);
-            target.push(dir.x, 0.42D, dir.z);
-            target.hurtMarked = true;
-        }
-        player.displayClientMessage(
-                Component.translatable("msg.combatplus.shield_bash").withStyle(ChatFormatting.YELLOW), true);
     }
 
     /** 命中头部：扣观察窗血量，碎了之后头部不再无敌 */
