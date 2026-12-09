@@ -49,10 +49,42 @@ public class RiotShieldItem extends Item {
             return InteractionResultHolder.pass(stack);
         }
         if (level.isClientSide) {
+            // 客户端：架设中右键即冲刺，播前顶动画
+            if (com.example.combatplus.net.ClientShieldState.deployed) {
+                com.example.combatplus.net.ClientShieldState.punchAnim = 1f;
+            }
             return InteractionResultHolder.success(stack);
         }
         handleUse(player);
         return InteractionResultHolder.success(stack);
+    }
+
+    /** 左键盾击：前方 120°、2 格内全部命中 */
+    public static void doBash(Player player) {
+        ShieldData data = ShieldData.get(player);
+        if (!data.shielded()) {
+            return;
+        }
+        if (player.getMainHandItem().getItem() != ModItems.TACTICAL_SHIELD.get()) {
+            return;
+        }
+        if (data.bashCooldown > 0) {
+            return;
+        }
+        if (data.stamina < 20) {
+            player.displayClientMessage(
+                    Component.translatable("msg.combatplus.no_stamina").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        data.stamina -= 20;
+        data.bashCooldown = ShieldData.BASH_COOLDOWN;
+        data.lastActionTick = player.tickCount;
+
+        int hits = ShieldUtil.hitInFront(player, 120.0D, 6.0F, data.fatigue ? 0.0D : 1.2D);
+        if (hits > 0) {
+            player.displayClientMessage(
+                    Component.translatable("msg.combatplus.shield_bash").withStyle(ChatFormatting.YELLOW), true);
+        }
     }
 
     /** 右键统一入口：开盾 / 卸盾 / 冲刺。方块与实体交互被拦截后也会走到这里。 */
