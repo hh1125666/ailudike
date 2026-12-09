@@ -30,6 +30,8 @@ public class FirstPersonShieldRenderer {
             ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "textures/item/shield_plate.png");
 
     private static boolean logged = false;
+    /** 0 = 完全收起，1 = 完全架设，每帧向目标插值 */
+    private static float animProgress = 0f;
 
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
@@ -43,8 +45,8 @@ public class FirstPersonShieldRenderer {
             return;
         }
 
-        // 只在架设时接管，收起交给原版
-        if (!ClientShieldState.deployed) {
+        // 架设中、或者收起动画还没播完，都由我们接管
+        if (!ClientShieldState.deployed && animProgress <= 0.02f) {
             return;
         }
 
@@ -56,21 +58,38 @@ public class FirstPersonShieldRenderer {
         }
 
         boolean sprinting = player.isSprinting();
+
+        // 平滑过渡：架设 1，收起 0
+        float target = ClientShieldState.deployed ? 1f : 0f;
+        animProgress += (target - animProgress) * 0.28f;
+        if (animProgress < 0.01f) {
+            animProgress = 0f;
+        }
+
         PoseStack pose = event.getPoseStack();
         MultiBufferSource buffer = event.getMultiBufferSource();
         int light = event.getPackedLight();
 
+        float p = animProgress;
+        float ease = p * p * (3 - 2 * p);   // 平滑曲线
+
         pose.pushPose();
 
         // 镜头坐标系：-Z 向前
+        // 站立 x=0，奔跑 x=0.29（屏幕宽度的 1/5）
+        float targetX = sprinting ? 0.29f : 0.0f;
+        float baseX = targetX * ease;
+        float baseY = 0.05f - (1f - ease) * 0.55f;   // 收起时沉到屏幕下方
+        float baseZ = -0.60f + (1f - ease) * 0.25f;  // 收起时后撤
+
+        pose.translate(baseX, baseY, baseZ);
         if (sprinting) {
-            pose.translate(0.46f, 0.02f, -0.62f);    // 奔跑：挪到右侧
-            pose.mulPose(Axis.YP.rotationDegrees(-42f));
-        } else {
-            pose.translate(0.0f, 0.05f, -0.60f);     // 站立：正前方，糊满视野
+            pose.mulPose(Axis.YP.rotationDegrees(-22f * ease));
         }
-        pose.mulPose(Axis.XP.rotationDegrees(4f));
-        pose.scale(0.090f, 0.090f, 0.090f);
+        pose.mulPose(Axis.XP.rotationDegrees(4f + (1f - ease) * 35f));
+
+        float sc = 0.090f * (0.55f + 0.45f * ease);
+        pose.scale(sc, sc, sc);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entitySolid(TEX));
         Matrix4f m = pose.last().pose();
