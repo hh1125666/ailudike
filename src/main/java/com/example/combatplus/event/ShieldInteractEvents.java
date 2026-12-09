@@ -33,7 +33,7 @@ public class ShieldInteractEvents {
         if (stack.getItem() != ModItems.TACTICAL_SHIELD.get()) {
             return;
         }
-        if (ShieldData.get(player).deployed) {
+        if (holdingShield(player)) {
             event.setCanceled(true);
             player.displayClientMessage(
                     Component.translatable("msg.combatplus.cannot_drop").withStyle(ChatFormatting.RED), true);
