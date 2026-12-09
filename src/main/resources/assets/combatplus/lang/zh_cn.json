@@ -10,7 +10,7 @@
   "msg.combatplus.shield_down": "盾牌已收起",
   "msg.combatplus.shield_lowered": "已卸盾，进入冷却",
   "msg.combatplus.cooldown": "冷却中：%s 秒",
-  "msg.combatplus.cannot_drop": "架设状态下无法丢弃盾牌",
+  "msg.combatplus.cannot_drop": "架设中无法丢弃盾牌",
   "msg.combatplus.no_stamina": "体力不足",
   "msg.combatplus.blast_suit_on": "防爆套装已启动（3 分钟）",
   "msg.combatplus.fatigue_on": "套装失效，进入疲劳状态",
@@ -19,5 +19,6 @@
   "msg.combatplus.window_broken": "观察窗碎裂！头部防护失效",
   "msg.combatplus.shield_bash": "盾击",
   "msg.combatplus.combo": "%s 达成 %s 连杀！",
-  "msg.combatplus.dash_cd": "冲刺冷却：%s 秒"
+  "msg.combatplus.dash_cd": "冲刺冷却：%s 秒",
+  "msg.combatplus.cannot_move": "架设中无法移动盾牌"
 }
