@@ -38,6 +38,10 @@ public class ShieldData {
     public int cooldown;
     public int dashCooldown;
     public int bashCooldown;
+    /** 冲刺剩余 tick（>0 表示正在冲撞） */
+    public int dashTicks;
+    /** 本次冲刺已命中的目标，避免重复吃伤害 */
+    public final java.util.Set<java.util.UUID> dashHit = new java.util.HashSet<>();
     public int blastSuitTicks;
     public int switchLockTicks;
     public int lastActionTick;
@@ -67,6 +71,8 @@ public class ShieldData {
         cooldown = 0;
         dashCooldown = 0;
         bashCooldown = 0;
+        dashTicks = 0;
+        dashHit.clear();
         blastSuitTicks = 0;
         switchLockTicks = 0;
         kills = 0;
