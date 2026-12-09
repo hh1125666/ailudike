@@ -21,7 +21,7 @@ public final class ShieldMesh {
 
     /** 主体弧面 */
     public static void drawBody(VertexConsumer vc, Matrix4f m, int light, int overlay,
-                                float r, int g, int b) {
+                                float r, float g, float b) {
         for (int i = 0; i < SEGS; i++) {
             float t0 = (float) i / SEGS * 2 - 1;
             float t1 = (float) (i + 1) / SEGS * 2 - 1;
@@ -50,7 +50,7 @@ public final class ShieldMesh {
 
     /** 顶部两肩 */
     public static void drawShoulders(VertexConsumer vc, Matrix4f m, int light, int overlay,
-                                     float r, int g, int b) {
+                                     float r, float g, float b) {
         float y0 = TOP, y1 = TOP + 2.2f, z = -THICK;
         // 左肩
         quad(vc, m, light, overlay, r, g, b,
@@ -71,7 +71,7 @@ public final class ShieldMesh {
     }
 
     public static void quad(VertexConsumer vc, Matrix4f m, int light, int overlay,
-                            float r, int g, int b,
+                            float r, float g, float b,
                             float x1, float y1, float z1, float x2, float y2, float z2,
                             float x3, float y3, float z3, float x4, float y4, float z4) {
         int cr = (int) (r * 255), cg = (int) (g * 255), cb = (int) (b * 255);
