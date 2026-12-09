@@ -74,7 +74,7 @@ public class ThirdPersonShieldRenderer {
 
         pose.pushPose();
         // 站到玩家身上，再按头部朝向旋转
-        pose.translate(0.0, 1.10, 0.0);
+        pose.translate(0.0, 1.42, 0.0);   // 头部高度
         pose.mulPose(Axis.YP.rotationDegrees(-player.getYRot()));
         pose.mulPose(Axis.XP.rotationDegrees(player.getXRot() * 0.45f));
 
@@ -97,8 +97,9 @@ public class ThirdPersonShieldRenderer {
         int ov = OverlayTexture.NO_OVERLAY;
 
         // 窗口缩小到只露头部（宽 ±1.3 单位，高 2.2~4.6）
+        // 窗口只够露出头部
         ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f,
-                1.3f, 4.6f, 2.2f);
+                1.05f, 4.4f, 1.9f);
         ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
         ShieldMesh.drawGrille(vc, m, light, ov);
 
