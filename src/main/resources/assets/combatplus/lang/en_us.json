@@ -3,11 +3,9 @@
   "item.combatplus.tactical_shield": "Tactical Blast Shield",
   "effect.combatplus.blast_suit": "Blast Suit",
   "effect.combatplus.fatigue": "Fatigue",
-
   "tooltip.combatplus.shield.1": "Right click: deploy / shield bash",
   "tooltip.combatplus.shield.2": "Shift + Right click: lower (60s cooldown)",
   "tooltip.combatplus.shield.3": "Front 90° immune while deployed; head covered by viewport",
-
   "msg.combatplus.shield_up": "Shield deployed",
   "msg.combatplus.shield_down": "Shield folded",
   "msg.combatplus.shield_lowered": "Shield lowered - cooldown",
@@ -20,5 +18,6 @@
   "msg.combatplus.window_hit": "Viewport hit: %s / %s",
   "msg.combatplus.window_broken": "Viewport shattered! Head exposed",
   "msg.combatplus.shield_bash": "Shield bash",
-  "msg.combatplus.combo": "%s reached %s kill combo!"
+  "msg.combatplus.combo": "%s reached %s kill combo!",
+  "msg.combatplus.dash_cd": "Dash cooldown: %ss"
 }
