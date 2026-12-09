@@ -113,10 +113,11 @@ public class ThirdPersonShieldRenderer {
         ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f,
                 1.15f, 3.3f, 0.1f);
         ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
+        ShieldMesh.drawGrille(vc, m, light, ov);
+
         VertexConsumer glass = buffer.getBuffer(RenderType.entityTranslucent(TEX));
         float hpRatio = Math.max(0f, Math.min(1f, ClientShieldState.windowHp / 150f));
         ShieldMesh.drawGlass(glass, m, light, ov, 1.15f, 0.1f, 3.3f, hpRatio);
-        ShieldMesh.drawGrille(vc, m, light, ov);
 
         pose.popPose();
     }
