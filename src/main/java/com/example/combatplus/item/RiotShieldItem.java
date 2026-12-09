@@ -10,7 +10,7 @@ import net.minecraft.world.item.Item;
 import com.example.combatplus.client.geo.ShieldGeoRenderer;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animatable.instance.SingletonAnimatableInstanceCache;
+import software.bernie.geckolib.util.GeckoLibUtil;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -38,7 +38,7 @@ import java.util.List;
  */
 public class RiotShieldItem extends Item implements GeoItem {
 
-    private final AnimatableInstanceCache geoCache = new SingletonAnimatableInstanceCache(this);
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
@@ -68,6 +68,7 @@ public class RiotShieldItem extends Item implements GeoItem {
 
     public RiotShieldItem(Properties properties) {
         super(properties);
+        GeoItem.registerSyncedAnimatable(this);
     }
 
     @Override
