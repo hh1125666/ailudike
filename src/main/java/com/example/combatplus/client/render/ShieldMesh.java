@@ -109,6 +109,70 @@ public final class ShieldMesh {
                 x1, y0, z1 + THICK, x1, y0, z1 - THICK);
     }
 
+    /** 玻璃 + 裂纹：血量越低裂纹越多，碎了只留角落碎片 */
+    public static void drawGlass(VertexConsumer vc, Matrix4f m, int light, int overlay,
+                                 float w, float y1, float y2, float hpRatio) {
+        float z = -THICK - 0.03f;
+        float x0 = -w, x1 = w;
+        int alpha = (int) (70 + 90 * Math.max(0f, hpRatio));
+
+        // 玻璃本体（半透明，带一点冷色）
+        glassQuad(vc, m, light, overlay, 150, 210, 255, alpha,
+                x0, y2, z, x1, y2, z, x1, y1, z, x0, y1, z);
+
+        // 裂纹：血量越低越多，固定位置
+        float dmg = 1f - Math.max(0f, Math.min(1f, hpRatio));
+        if (dmg > 0.05f) {
+            crack(vc, m, light, overlay, 255, 255, 255, 150,
+                    -w * 0.55f, y2, w * 0.05f, y1 + (y2 - y1) * 0.35f, z);
+        }
+        if (dmg > 0.30f) {
+            crack(vc, m, light, overlay, 255, 255, 255, 150,
+                    w * 0.6f, y2, w * 0.1f, y1 + (y2 - y1) * 0.2f, z);
+            crack(vc, m, light, overlay, 230, 240, 255, 130,
+                    x0, (y1 + y2) * 0.5f, x1, (y1 + y2) * 0.42f, z);
+        }
+        if (dmg > 0.55f) {
+            crack(vc, m, light, overlay, 255, 255, 255, 160,
+                    x0, y2 * 0.9f, w * 0.35f, y1, z);
+            crack(vc, m, light, overlay, 255, 255, 255, 160,
+                    x1, y2 * 0.8f, -w * 0.2f, y1, z);
+        }
+        // 完全碎裂：只剩角落碎片
+        if (hpRatio <= 0.01f) {
+            shard(vc, m, light, overlay, x0, y2, 0.9f, 0.9f, z);
+            shard(vc, m, light, overlay, x1 - 0.9f, y2, 0.9f, 0.9f, z);
+            shard(vc, m, light, overlay, x0, y1, 0.7f, 0.7f, z);
+            shard(vc, m, light, overlay, x1 - 0.7f, y1, 0.7f, 0.7f, z);
+        }
+    }
+
+    private static void glassQuad(VertexConsumer vc, Matrix4f m, int light, int overlay,
+                                  int r, int g, int b, int a,
+                                  float x1, float y1, float z1, float x2, float y2, float z2,
+                                  float x3, float y3, float z3, float x4, float y4, float z4) {
+        vc.addVertex(m, x1, y1, z1).setColor(r, g, b, a).setUv(0, 0).setOverlay(overlay).setLight(light).setNormal(0, 0, -1);
+        vc.addVertex(m, x2, y2, z2).setColor(r, g, b, a).setUv(1, 0).setOverlay(overlay).setLight(light).setNormal(0, 0, -1);
+        vc.addVertex(m, x3, y3, z3).setColor(r, g, b, a).setUv(1, 1).setOverlay(overlay).setLight(light).setNormal(0, 0, -1);
+        vc.addVertex(m, x4, y4, z4).setColor(r, g, b, a).setUv(0, 1).setOverlay(overlay).setLight(light).setNormal(0, 0, -1);
+    }
+
+    /** 一条裂纹：细长四边形 */
+    private static void crack(VertexConsumer vc, Matrix4f m, int light, int overlay,
+                              int r, int g, int b, int a,
+                              float ax, float ay, float bx, float by, float z) {
+        float w = 0.10f;
+        glassQuad(vc, m, light, overlay, r, g, b, a,
+                ax - w, ay, z, ax + w, ay, z, bx + w, by, z, bx - w, by, z);
+    }
+
+    /** 角落碎片 */
+    private static void shard(VertexConsumer vc, Matrix4f m, int light, int overlay,
+                              float x, float y, float w, float h, float z) {
+        glassQuad(vc, m, light, overlay, 190, 230, 255, 140,
+                x, y, z, x + w, y, z, x + w, y - h, z, x, y - h, z);
+    }
+
     /** 观察窗（深色玻璃） */
     public static void drawWindow(VertexConsumer vc, Matrix4f m, int light, int overlay) {
         float w = 4.8f, y1 = -1.4f, y2 = 5.0f, z = -THICK - 0.05f;
