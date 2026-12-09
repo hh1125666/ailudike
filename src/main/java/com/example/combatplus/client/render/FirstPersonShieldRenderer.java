@@ -131,13 +131,15 @@ public class FirstPersonShieldRenderer {
         int ov = OverlayTexture.NO_OVERLAY;
 
         // 观察窗区域不画任何东西 → 真正镂空，能看到外面
+        // 先把所有不透明部件画完
         ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f);
-        // 玻璃：半透明，随血量出现裂纹
+        ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
+        ShieldMesh.drawGrille(vc, m, light, ov);
+
+        // 最后画半透明玻璃，避免中途切换 RenderType 打乱 BufferBuilder
         VertexConsumer glass = buffer.getBuffer(RenderType.entityTranslucent(TEX));
         float hpRatio = Math.max(0f, Math.min(1f, ClientShieldState.windowHp / 150f));
         ShieldMesh.drawGlass(glass, m, light, ov, 4.8f, -1.4f, 5.0f, hpRatio);
-        ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
-        ShieldMesh.drawGrille(vc, m, light, ov);
 
         pose.popPose();
     }
