@@ -8,6 +8,10 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * 手持盾牌时，右键不触发任何原版交互：
@@ -19,6 +23,21 @@ public class ShieldInteractEvents {
 
     private static boolean holdingShield(Player player) {
         return player.getMainHandItem().getItem() == ModItems.TACTICAL_SHIELD.get();
+    }
+
+    /** 架设状态下不允许丢出盾牌（服务端拦截，客户端预测也会被回滚） */
+    @SubscribeEvent
+    public static void onItemToss(ItemTossEvent event) {
+        Player player = event.getPlayer();
+        ItemStack stack = event.getEntity().getItem();
+        if (stack.getItem() != ModItems.TACTICAL_SHIELD.get()) {
+            return;
+        }
+        if (ShieldData.get(player).deployed) {
+            event.setCanceled(true);
+            player.displayClientMessage(
+                    Component.translatable("msg.combatplus.cannot_drop").withStyle(ChatFormatting.RED), true);
+        }
     }
 
     /** 持盾架设时左键不破坏方块 */
