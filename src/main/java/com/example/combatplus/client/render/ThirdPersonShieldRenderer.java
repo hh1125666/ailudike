@@ -78,7 +78,7 @@ public class ThirdPersonShieldRenderer {
         // 跟随角色身体的朝向（不是相机视角），并做插值避免抖动
         float partial = event.getPartialTick();
         float bodyYaw = player.yBodyRotO + (player.yBodyRot - player.yBodyRotO) * partial;
-        pose.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
+        pose.mulPose(Axis.YP.rotationDegrees(-bodyYaw + 180f));   // 盾面朝外
         pose.mulPose(Axis.XP.rotationDegrees(player.getXRot() * 0.35f));
 
         // 跑步且在地面才移到右侧；起跳自动回正
@@ -89,7 +89,7 @@ public class ThirdPersonShieldRenderer {
         }
         float side = sideAnim;
 
-        pose.translate(0.48f * side, 0.0, 0.62f - 0.14f * side);   // +Z = 身前
+        pose.translate(0.48f * side, 0.0, -0.62f + 0.14f * side);   // 身前
         if (side > 0f) {
             pose.mulPose(Axis.YP.rotationDegrees(-32f * side));
         }
