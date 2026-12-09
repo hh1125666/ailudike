@@ -64,21 +64,21 @@ public class FirstPersonShieldRenderer {
 
         // 镜头坐标系：-Z 向前
         if (sprinting) {
-            pose.translate(0.42f, -0.26f, -0.78f);   // 奔跑：挪到右侧
+            pose.translate(0.46f, 0.02f, -0.62f);    // 奔跑：挪到右侧
             pose.mulPose(Axis.YP.rotationDegrees(-42f));
         } else {
-            pose.translate(0.0f, -0.22f, -0.82f);    // 站立：正前方
+            pose.translate(0.0f, 0.05f, -0.60f);     // 站立：正前方，糊满视野
         }
         pose.mulPose(Axis.XP.rotationDegrees(4f));
-        pose.scale(0.030f, 0.030f, 0.030f);
+        pose.scale(0.090f, 0.090f, 0.090f);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entitySolid(TEX));
         Matrix4f m = pose.last().pose();
         int ov = OverlayTexture.NO_OVERLAY;
 
-        ShieldMesh.drawBody(vc, m, light, ov, 0.16f, 0.26f, 0.55f);
+        // 观察窗区域不画任何东西 → 真正镂空，能看到外面
+        ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f);
         ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
-        ShieldMesh.drawWindow(vc, m, light, ov);
         ShieldMesh.drawGrille(vc, m, light, ov);
 
         pose.popPose();
