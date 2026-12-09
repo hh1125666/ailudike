@@ -120,7 +120,7 @@ public class FirstPersonShieldRenderer {
         float sc = 0.132f * (0.55f + 0.45f * ease);
         pose.scale(sc, sc, sc);
 
-        VertexConsumer vc = buffer.getBuffer(RenderType.entitySolid(TEX));
+        VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(TEX));
         Matrix4f m = pose.last().pose();
         int ov = OverlayTexture.NO_OVERLAY;
 
