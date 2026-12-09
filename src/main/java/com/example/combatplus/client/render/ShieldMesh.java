@@ -44,7 +44,7 @@ public final class ShieldMesh {
     /** 主体弧面，但观察窗区域挖空（第一人称用，能看到外面） */
     public static void drawBodyWithHole(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                         float r, float g, float b) {
-        float holeW = 4.8f, holeTop = 5.8f, holeBottom = -0.6f;
+        float holeW = 4.8f, holeTop = 5.0f, holeBottom = -1.4f;
         for (int i = 0; i < SEGS; i++) {
             float t0 = (float) i / SEGS * 2 - 1;
             float t1 = (float) (i + 1) / SEGS * 2 - 1;
@@ -86,7 +86,7 @@ public final class ShieldMesh {
 
     /** 观察窗（深色玻璃） */
     public static void drawWindow(VertexConsumer vc, Matrix4f m, int light, int overlay) {
-        float w = 4.8f, y1 = -0.6f, y2 = 5.8f, z = -THICK - 0.05f;
+        float w = 4.8f, y1 = -1.4f, y2 = 5.0f, z = -THICK - 0.05f;
         quad(vc, m, light, overlay, 30, 60, 90,
                 -w, y2, z, w, y2, z, w, y1, z, -w, y1, z);
     }
