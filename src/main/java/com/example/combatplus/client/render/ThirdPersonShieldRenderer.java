@@ -88,13 +88,13 @@ public class ThirdPersonShieldRenderer {
         }
         float side = sideAnim;
 
-        pose.translate(0.95f * side, 0.0, -0.62f + 0.26f * side);   // 侧移露出半边身体
+        pose.translate(1.18f * side, 0.0, -0.62f + 0.30f * side);   // 贴到身体右侧
         if (side > 0f) {
-            pose.mulPose(Axis.YP.rotationDegrees(-34f * side));
+            pose.mulPose(Axis.YP.rotationDegrees(-12f * side));
         }
         pose.scale(0.150f, 0.150f, 0.150f);
 
-        VertexConsumer vc = buffer.getBuffer(RenderType.entitySolid(TEX));
+        VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(TEX));
         Matrix4f m = pose.last().pose();
         int ov = OverlayTexture.NO_OVERLAY;
 
