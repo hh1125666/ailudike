@@ -122,7 +122,7 @@ public class ShieldTickEvents {
 
         // 保持前冲速度，避免被地面摩擦瞬间吃掉
         Vec3 dir = player.getLookAngle();
-        player.setDeltaMovement(dir.x * 0.85D, player.getDeltaMovement().y, dir.z * 0.85D);
+        player.setDeltaMovement(dir.x * 0.52D, player.getDeltaMovement().y, dir.z * 0.52D);
         player.hurtMarked = true;
 
         int hits = ShieldUtil.hitInFront(player, 70.0D, 6.0F, data.fatigue ? 0.0D : 1.2D, data.dashHit);
