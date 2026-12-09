@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraft.world.phys.Vec3;
+import com.example.combatplus.util.ShieldUtil;
 
 /** 每 tick 状态推进：冷却、体力、套装计时、跳跃限制、切枪检测、护甲耐久 */
 @EventBusSubscriber(modid = CombatPlus.MODID)
@@ -36,6 +38,7 @@ public class ShieldTickEvents {
         tickBlastSuit(player, data);
         tickStamina(player, data);
         tickJumpLimit(player, data);
+        tickDash(player, data);
         tickHandSwitch(player, data);
 
         if (player.tickCount % 40 == 0) {
@@ -107,6 +110,29 @@ public class ShieldTickEvents {
             if (player.tickCount % 20 == 0) {
                 data.stamina = Math.min(ShieldData.MAX_STAMINA, data.stamina + ShieldData.STAMINA_REGEN_PER_SEC);
             }
+        }
+    }
+
+    /** 冲刺途中每 tick 维持速度并持续判定撞击，撞到目标或时间耗尽就收招 */
+    private static void tickDash(Player player, ShieldData data) {
+        if (data.dashTicks <= 0) {
+            return;
+        }
+        data.dashTicks--;
+
+        // 保持前冲速度，避免被地面摩擦瞬间吃掉
+        Vec3 dir = player.getLookAngle();
+        player.setDeltaMovement(dir.x * 0.85D, player.getDeltaMovement().y, dir.z * 0.85D);
+        player.hurtMarked = true;
+
+        int hits = ShieldUtil.hitInFront(player, 70.0D, 6.0F, data.fatigue ? 0.0D : 1.2D, data.dashHit);
+        if (hits > 0) {
+            data.dashTicks = 0;   // 撞上了就停
+            player.displayClientMessage(
+                    Component.translatable("msg.combatplus.shield_bash").withStyle(ChatFormatting.YELLOW), true);
+        }
+        if (data.dashTicks == 0) {
+            data.dashHit.clear();
         }
     }
 
