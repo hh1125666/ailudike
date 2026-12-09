@@ -20,6 +20,10 @@ public class ShieldData {
     public static final int BLAST_SUIT_TICKS = 3 * 60 * 20; // 3 分钟
     public static final int STAMINA_REGEN_DELAY = 20;       // 停手 1 秒后恢复
     public static final int STAMINA_REGEN_PER_SEC = 10;
+    /** 右键冲刺冷却：2 秒 */
+    public static final int DASH_COOLDOWN = 40;
+    /** 左键盾击冷却：1 秒 */
+    public static final int BASH_COOLDOWN = 20;
 
     private static final Map<UUID, ShieldData> SERVER = new ConcurrentHashMap<>();
 
@@ -32,6 +36,8 @@ public class ShieldData {
     public int windowHp = WINDOW_MAX_HP;
     public int stamina = MAX_STAMINA;
     public int cooldown;
+    public int dashCooldown;
+    public int bashCooldown;
     public int blastSuitTicks;
     public int switchLockTicks;
     public int lastActionTick;
@@ -59,6 +65,8 @@ public class ShieldData {
         windowHp = WINDOW_MAX_HP;
         stamina = MAX_STAMINA;
         cooldown = 0;
+        dashCooldown = 0;
+        bashCooldown = 0;
         blastSuitTicks = 0;
         switchLockTicks = 0;
         kills = 0;
