@@ -12,10 +12,6 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-repositories {
-    maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
-}
-
 neoForge {
     version = project.neo_version
 
@@ -34,10 +30,6 @@ neoForge {
             sourceSet sourceSets.main
         }
     }
-}
-
-dependencies {
-    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 }
 
 tasks.withType(ProcessResources).configureEach {
