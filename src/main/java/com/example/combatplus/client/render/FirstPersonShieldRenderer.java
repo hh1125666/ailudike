@@ -77,10 +77,10 @@ public class FirstPersonShieldRenderer {
 
         // 镜头坐标系：-Z 向前
         // 站立 x=0，奔跑 x=0.29（屏幕宽度的 1/5）
-        float targetX = sprinting ? 0.29f : 0.0f;
+        float targetX = sprinting ? 0.42f : 0.0f;
         float baseX = targetX * ease;
-        float baseY = 0.05f - (1f - ease) * 0.55f;   // 收起时沉到屏幕下方
-        float baseZ = -0.60f + (1f - ease) * 0.25f;  // 收起时后撤
+        float baseY = 0.07f - (1f - ease) * 0.80f;   // 收起时沉到屏幕下方
+        float baseZ = -0.90f + (1f - ease) * 0.30f;  // 0.9 格距离，有明显纵深
 
         pose.translate(baseX, baseY, baseZ);
         if (sprinting) {
@@ -88,7 +88,7 @@ public class FirstPersonShieldRenderer {
         }
         pose.mulPose(Axis.XP.rotationDegrees(4f + (1f - ease) * 35f));
 
-        float sc = 0.090f * (0.55f + 0.45f * ease);
+        float sc = 0.132f * (0.55f + 0.45f * ease);
         pose.scale(sc, sc, sc);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entitySolid(TEX));
