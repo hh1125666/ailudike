@@ -13,7 +13,7 @@ public final class ShieldMesh {
     public static final float TOP = 6.6f;
     public static final float BOTTOM = -6.6f;
     public static final float RADIUS = 9.0f;
-    public static final float HALF_ANGLE = 65f;   // 总张开 130°
+    public static final float HALF_ANGLE = 45f;   // 总张开 90°
     public static final float THICK = 0.65f;
     public static final int SEGS = 13;
 
@@ -44,7 +44,13 @@ public final class ShieldMesh {
     /** 主体弧面，但观察窗区域挖空（第一人称用，能看到外面） */
     public static void drawBodyWithHole(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                         float r, float g, float b) {
-        float holeW = 4.8f, holeTop = 5.0f, holeBottom = -1.4f;
+        drawBodyWithHole(vc, m, light, overlay, r, g, b, 4.8f, 5.0f, -1.4f);
+    }
+
+    /** 可指定窗口尺寸：第三人称用更小的窗，只露出头部 */
+    public static void drawBodyWithHole(VertexConsumer vc, Matrix4f m, int light, int overlay,
+                                        float r, float g, float b,
+                                        float holeW, float holeTop, float holeBottom) {
         for (int i = 0; i < SEGS; i++) {
             float t0 = (float) i / SEGS * 2 - 1;
             float t1 = (float) (i + 1) / SEGS * 2 - 1;
