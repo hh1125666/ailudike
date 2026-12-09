@@ -64,13 +64,13 @@ public class FirstPersonShieldRenderer {
 
         // 镜头坐标系：-Z 向前
         if (sprinting) {
-            pose.translate(0.46f, -0.30f, -0.62f);   // 奔跑：挪到右侧
+            pose.translate(0.42f, -0.26f, -0.78f);   // 奔跑：挪到右侧
             pose.mulPose(Axis.YP.rotationDegrees(-42f));
         } else {
-            pose.translate(0.0f, -0.24f, -0.66f);    // 站立：正前方
+            pose.translate(0.0f, -0.22f, -0.82f);    // 站立：正前方
         }
         pose.mulPose(Axis.XP.rotationDegrees(4f));
-        pose.scale(0.052f, 0.052f, 0.052f);
+        pose.scale(0.030f, 0.030f, 0.030f);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entitySolid(TEX));
         Matrix4f m = pose.last().pose();
