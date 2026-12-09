@@ -3,6 +3,7 @@ package com.example.combatplus.event;
 import com.example.combatplus.CombatPlus;
 import com.example.combatplus.item.ModItems;
 import com.example.combatplus.item.RiotShieldItem;
+import com.example.combatplus.item.ShieldData;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -18,6 +19,18 @@ public class ShieldInteractEvents {
 
     private static boolean holdingShield(Player player) {
         return player.getMainHandItem().getItem() == ModItems.TACTICAL_SHIELD.get();
+    }
+
+    /** 持盾架设时左键不破坏方块 */
+    @SubscribeEvent
+    public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
+        Player player = event.getEntity();
+        if (!holdingShield(player)) {
+            return;
+        }
+        if (player.level().isClientSide || ShieldData.get(player).shielded()) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent
