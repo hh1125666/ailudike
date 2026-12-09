@@ -18,6 +18,7 @@ public class ClientBashTrigger {
     public static void onLeftClickEmpty(PlayerInteractEvent.LeftClickEmpty event) {
         Player player = event.getEntity();
         if (player.getMainHandItem().getItem() == ModItems.TACTICAL_SHIELD.get()) {
+            com.example.combatplus.net.ClientShieldState.punchAnim = 1f;
             PacketDistributor.sendToServer(new ShieldBashPayload());
         }
     }
