@@ -7,8 +7,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import com.example.combatplus.client.render.ShieldBEWLR;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import java.util.function.Consumer;
 import net.minecraft.world.item.ItemStack;
@@ -36,23 +34,6 @@ public class RiotShieldItem extends Item {
 
 
 
-    /** NeoForge 官方入口：客户端会调用这个来拿自定义渲染器 */
-    @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        System.out.println("[CombatPlus][DIAG] initializeClient called");
-        consumer.accept(new IClientItemExtensions() {
-            private ShieldBEWLR renderer;
-
-            @Override
-            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                System.out.println("[CombatPlus][DIAG] getCustomRenderer called");
-                if (renderer == null) {
-                    renderer = new ShieldBEWLR();
-                }
-                return renderer;
-            }
-        });
-    }
 
 
 
