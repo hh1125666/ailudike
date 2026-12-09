@@ -114,7 +114,7 @@ public final class ShieldMesh {
                                  float w, float y1, float y2, float hpRatio) {
         float z = -THICK - 0.03f;
         float x0 = -w, x1 = w;
-        int alpha = (int) (120 + 90 * Math.max(0f, hpRatio));
+        int alpha = (int) (12 + 18 * Math.max(0f, hpRatio));   // 几乎全透，不挡视线
 
         // 玻璃本体（半透明，带一点冷色）
         glassQuad(vc, m, light, overlay, 160, 220, 255, alpha,
@@ -128,7 +128,7 @@ public final class ShieldMesh {
         glassQuad(vc, m, light, overlay, 190, 225, 255, 200, x1 - t, y2, z - 0.01f, x1, y2, z - 0.01f, x1, y1, z - 0.01f, x1 - t, y1, z - 0.01f);
 
         // 斜向反光纹
-        glassQuad(vc, m, light, overlay, 235, 250, 255, 90,
+        glassQuad(vc, m, light, overlay, 235, 250, 255, 45,
                 x0 + (x1 - x0) * 0.18f, y2, z - 0.005f,
                 x0 + (x1 - x0) * 0.30f, y2, z - 0.005f,
                 x0 + (x1 - x0) * 0.52f, y1, z - 0.005f,
