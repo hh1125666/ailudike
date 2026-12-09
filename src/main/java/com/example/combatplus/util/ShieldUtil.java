@@ -32,7 +32,7 @@ public final class ShieldUtil {
     public static int hitInFront(Player player, double angleDeg, float damage, double knockback,
                                  java.util.Set<java.util.UUID> hitSet) {
         List<Entity> targets = player.level().getEntities(player,
-                player.getBoundingBox().inflate(2.5D, 1.0D, 2.5D),
+                player.getBoundingBox().inflate(2.0D, 1.2D, 2.0D),
                 e -> e instanceof LivingEntity && e != player && e.isAlive());
         int hit = 0;
         for (Entity e : targets) {
