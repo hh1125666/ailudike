@@ -114,11 +114,25 @@ public final class ShieldMesh {
                                  float w, float y1, float y2, float hpRatio) {
         float z = -THICK - 0.03f;
         float x0 = -w, x1 = w;
-        int alpha = (int) (70 + 90 * Math.max(0f, hpRatio));
+        int alpha = (int) (120 + 90 * Math.max(0f, hpRatio));
 
         // 玻璃本体（半透明，带一点冷色）
-        glassQuad(vc, m, light, overlay, 150, 210, 255, alpha,
+        glassQuad(vc, m, light, overlay, 160, 220, 255, alpha,
                 x0, y2, z, x1, y2, z, x1, y1, z, x0, y1, z);
+
+        // 窗框：四条亮边，让玻璃边界清晰
+        float t = 0.14f;
+        glassQuad(vc, m, light, overlay, 210, 240, 255, 235, x0, y2, z - 0.01f, x1, y2, z - 0.01f, x1, y2 - t, z - 0.01f, x0, y2 - t, z - 0.01f);
+        glassQuad(vc, m, light, overlay, 210, 240, 255, 235, x0, y1 + t, z - 0.01f, x1, y1 + t, z - 0.01f, x1, y1, z - 0.01f, x0, y1, z - 0.01f);
+        glassQuad(vc, m, light, overlay, 190, 225, 255, 200, x0, y2, z - 0.01f, x0 + t, y2, z - 0.01f, x0 + t, y1, z - 0.01f, x0, y1, z - 0.01f);
+        glassQuad(vc, m, light, overlay, 190, 225, 255, 200, x1 - t, y2, z - 0.01f, x1, y2, z - 0.01f, x1, y1, z - 0.01f, x1 - t, y1, z - 0.01f);
+
+        // 斜向反光纹
+        glassQuad(vc, m, light, overlay, 235, 250, 255, 90,
+                x0 + (x1 - x0) * 0.18f, y2, z - 0.005f,
+                x0 + (x1 - x0) * 0.30f, y2, z - 0.005f,
+                x0 + (x1 - x0) * 0.52f, y1, z - 0.005f,
+                x0 + (x1 - x0) * 0.40f, y1, z - 0.005f);
 
         // 裂纹：血量越低越多，固定位置
         float dmg = 1f - Math.max(0f, Math.min(1f, hpRatio));
