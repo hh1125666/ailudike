@@ -75,8 +75,11 @@ public class ThirdPersonShieldRenderer {
         pose.pushPose();
         // 站到玩家身上，再按头部朝向旋转
         pose.translate(0.0, 1.42, 0.0);   // 头部高度
-        pose.mulPose(Axis.YP.rotationDegrees(-player.getYRot()));
-        pose.mulPose(Axis.XP.rotationDegrees(player.getXRot() * 0.45f));
+        // 跟随角色身体的朝向（不是相机视角），并做插值避免抖动
+        float partial = event.getPartialTick();
+        float bodyYaw = player.yBodyRotO + (player.yBodyRot - player.yBodyRotO) * partial;
+        pose.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
+        pose.mulPose(Axis.XP.rotationDegrees(player.getXRot() * 0.35f));
 
         // 跑步且在地面才移到右侧；起跳自动回正
         boolean sprinting = player.isSprinting() && player.onGround();
