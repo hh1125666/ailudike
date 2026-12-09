@@ -41,9 +41,52 @@ public final class ShieldMesh {
         }
     }
 
+    /** 主体弧面，但观察窗区域挖空（第一人称用，能看到外面） */
+    public static void drawBodyWithHole(VertexConsumer vc, Matrix4f m, int light, int overlay,
+                                        float r, float g, float b) {
+        float holeW = 4.8f, holeTop = 5.8f, holeBottom = -0.6f;
+        for (int i = 0; i < SEGS; i++) {
+            float t0 = (float) i / SEGS * 2 - 1;
+            float t1 = (float) (i + 1) / SEGS * 2 - 1;
+            float a0 = (float) Math.toRadians(HALF_ANGLE * t0);
+            float a1 = (float) Math.toRadians(HALF_ANGLE * t1);
+            float x0 = RADIUS * (float) Math.sin(a0);
+            float z0 = RADIUS * (float) (1 - Math.cos(a0));
+            float x1 = RADIUS * (float) Math.sin(a1);
+            float z1 = RADIUS * (float) (1 - Math.cos(a1));
+
+            boolean inHole = (x0 < holeW || x1 > -holeW) && !(x0 >= holeW && x1 >= holeW)
+                             && !(x0 <= -holeW && x1 <= -holeW);
+            boolean overlapsHole = Math.max(x0, x1) > -holeW && Math.min(x0, x1) < holeW;
+
+            if (!overlapsHole) {
+                // 完全在窗口左右两侧：整段实心
+                seg(vc, m, light, overlay, r, g, b, x0, BOTTOM, x1, TOP, z0, z1);
+            } else {
+                // 与窗口重叠：只画窗口上方和下方
+                seg(vc, m, light, overlay, r, g, b, x0, holeTop, x1, TOP, z0, z1);
+                seg(vc, m, light, overlay, r, g, b, x0, BOTTOM, x1, holeBottom, z0, z1);
+            }
+        }
+    }
+
+    private static void seg(VertexConsumer vc, Matrix4f m, int light, int overlay,
+                            float r, float g, float b,
+                            float x0, float y0, float x1, float y1, float z0, float z1) {
+        if (y1 - y0 < 0.01f) {
+            return;
+        }
+        quad(vc, m, light, overlay, r, g, b,
+                x0, y1, z0 - THICK, x1, y1, z1 - THICK,
+                x1, y0, z1 - THICK, x0, y0, z0 - THICK);
+        quad(vc, m, light, overlay, r * 0.7f, g * 0.7f, b * 0.7f,
+                x1, y1, z1 + THICK, x0, y1, z0 + THICK,
+                x0, y0, z0 + THICK, x1, y0, z1 + THICK);
+    }
+
     /** 观察窗（深色玻璃） */
     public static void drawWindow(VertexConsumer vc, Matrix4f m, int light, int overlay) {
-        float w = 2.3f, y1 = 2.6f, y2 = 5.8f, z = -THICK - 0.05f;
+        float w = 4.8f, y1 = -0.6f, y2 = 5.8f, z = -THICK - 0.05f;
         quad(vc, m, light, overlay, 30, 60, 90,
                 -w, y2, z, w, y2, z, w, y1, z, -w, y1, z);
     }
