@@ -109,12 +109,16 @@ public class ShieldCombatEvents {
         if (player.getMainHandItem().getItem() != ModItems.TACTICAL_SHIELD.get()) {
             return;
         }
+        if (data.bashCooldown > 0) {
+            return;
+        }
         if (data.stamina < 20) {
             player.displayClientMessage(
                     Component.translatable("msg.combatplus.no_stamina").withStyle(ChatFormatting.RED), true);
             return;
         }
         data.stamina -= 20;
+        data.bashCooldown = ShieldData.BASH_COOLDOWN;
         data.lastActionTick = player.tickCount;
 
         if (!(event.getTarget() instanceof LivingEntity target)) {
