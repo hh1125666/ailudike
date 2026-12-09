@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionHand;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,8 +29,27 @@ public class ThirdPersonShieldRenderer {
     private static final ResourceLocation TEX =
             ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "textures/item/shield_plate.png");
 
+    private static ItemStack hidden = ItemStack.EMPTY;
+
+    /** 渲染前把主手物品藏起来，原版就不会再画一个手持盾 */
+    @SubscribeEvent
+    public static void onRenderPre(RenderPlayerEvent.Pre event) {
+        Player player = event.getEntity();
+        if (player.getMainHandItem().getItem() == ModItems.TACTICAL_SHIELD.get()
+                && player == Minecraft.getInstance().player
+                && ClientShieldState.deployed) {
+            hidden = player.getMainHandItem();
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
+    }
+
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Post event) {
+        // 先把主手恢复，再画盾
+        if (!hidden.isEmpty()) {
+            event.getEntity().setItemInHand(InteractionHand.MAIN_HAND, hidden);
+            hidden = ItemStack.EMPTY;
+        }
         Player player = event.getEntity();
         if (player == null || !player.isAlive()) {
             return;
@@ -52,9 +72,9 @@ public class ThirdPersonShieldRenderer {
 
         pose.pushPose();
         // 身前：胸前高度，前方 0.45 格
-        pose.translate(0.0, 1.05, -0.42);
-        // 面朝玩家前方（模型默认朝 -Z，玩家朝向也是 -Z，所以不用转）
-        pose.scale(0.055f, 0.055f, 0.055f);
+        // 覆盖全身：中心 1.2 格高，宽高约 2 格，观察窗落在头部
+        pose.translate(0.0, 1.20, -0.46);
+        pose.scale(0.150f, 0.150f, 0.150f);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entitySolid(TEX));
         Matrix4f m = pose.last().pose();
