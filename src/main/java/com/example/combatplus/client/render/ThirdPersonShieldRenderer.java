@@ -30,6 +30,8 @@ public class ThirdPersonShieldRenderer {
             ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "textures/item/shield_plate.png");
 
     private static ItemStack hidden = ItemStack.EMPTY;
+    /** 0 = 正前方，1 = 右侧，用于走路↔跑步的平滑过渡 */
+    private static float sideAnim = 0f;
 
     /** 渲染前把主手物品藏起来，原版就不会再画一个手持盾 */
     @SubscribeEvent
@@ -71,14 +73,22 @@ public class ThirdPersonShieldRenderer {
         int light = event.getPackedLight();
 
         pose.pushPose();
-        // 身前：胸前高度，前方 0.45 格
-        // 站立：正前方包裹；奔跑：挪到角色左侧前方
-        boolean sprinting = player.isSprinting();
-        if (sprinting) {
-            pose.translate(-0.42, 1.20, -0.34);
-            pose.mulPose(Axis.YP.rotationDegrees(-25f));
-        } else {
-            pose.translate(0.0, 1.20, -0.46);
+        // 站到玩家身上，再按头部朝向旋转
+        pose.translate(0.0, 1.10, 0.0);
+        pose.mulPose(Axis.YP.rotationDegrees(-player.getYRot()));
+        pose.mulPose(Axis.XP.rotationDegrees(player.getXRot() * 0.45f));
+
+        // 跑步且在地面才移到右侧；起跳自动回正
+        boolean sprinting = player.isSprinting() && player.onGround();
+        sideAnim += ((sprinting ? 1f : 0f) - sideAnim) * 0.22f;
+        if (sideAnim < 0.01f) {
+            sideAnim = 0f;
+        }
+        float side = sideAnim;
+
+        pose.translate(0.48f * side, 0.0, -0.48f + 0.12f * side);
+        if (side > 0f) {
+            pose.mulPose(Axis.YP.rotationDegrees(-32f * side));
         }
         pose.scale(0.150f, 0.150f, 0.150f);
 
