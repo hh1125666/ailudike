@@ -1,0 +1,83 @@
+package com.example.combatplus.client.render;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.joml.Matrix4f;
+
+/**
+ * 盾牌几何：所有顶点都在这里算，BEWLR 和第一人称渲染共用。
+ * 坐标系：16 单位 = 1 格，面朝 -Z。
+ */
+public final class ShieldMesh {
+
+    public static final float HALF_W = 6.3f;
+    public static final float TOP = 6.6f;
+    public static final float BOTTOM = -6.6f;
+    public static final float RADIUS = 13.0f;
+    public static final float HALF_ANGLE = 32f;
+    public static final float THICK = 0.65f;
+    public static final int SEGS = 9;
+
+    private ShieldMesh() {}
+
+    /** 主体弧面 */
+    public static void drawBody(VertexConsumer vc, Matrix4f m, int light, int overlay,
+                                float r, int g, int b) {
+        for (int i = 0; i < SEGS; i++) {
+            float t0 = (float) i / SEGS * 2 - 1;
+            float t1 = (float) (i + 1) / SEGS * 2 - 1;
+            float a0 = (float) Math.toRadians(HALF_ANGLE * t0);
+            float a1 = (float) Math.toRadians(HALF_ANGLE * t1);
+            float x0 = RADIUS * (float) Math.sin(a0);
+            float z0 = RADIUS * (float) (1 - Math.cos(a0));
+            float x1 = RADIUS * (float) Math.sin(a1);
+            float z1 = RADIUS * (float) (1 - Math.cos(a1));
+
+            quad(vc, m, light, overlay, r, g, b,
+                    x0, TOP, z0 - THICK, x1, TOP, z1 - THICK,
+                    x1, BOTTOM, z1 - THICK, x0, BOTTOM, z0 - THICK);
+            quad(vc, m, light, overlay, r * 0.7f, g * 0.7f, b * 0.7f,
+                    x1, TOP, z1 + THICK, x0, TOP, z0 + THICK,
+                    x0, BOTTOM, z0 + THICK, x1, BOTTOM, z1 + THICK);
+        }
+    }
+
+    /** 观察窗（深色玻璃） */
+    public static void drawWindow(VertexConsumer vc, Matrix4f m, int light, int overlay) {
+        float w = 2.3f, y1 = 2.6f, y2 = 5.8f, z = -THICK - 0.05f;
+        quad(vc, m, light, overlay, 30, 60, 90,
+                -w, y2, z, w, y2, z, w, y1, z, -w, y1, z);
+    }
+
+    /** 顶部两肩 */
+    public static void drawShoulders(VertexConsumer vc, Matrix4f m, int light, int overlay,
+                                     float r, int g, int b) {
+        float y0 = TOP, y1 = TOP + 2.2f, z = -THICK;
+        // 左肩
+        quad(vc, m, light, overlay, r, g, b,
+                -4.6f, y1, z, -1.8f, y1, z, -1.8f, y0, z, -4.6f, y0, z);
+        // 右肩
+        quad(vc, m, light, overlay, r, g, b,
+                1.8f, y1, z, 4.6f, y1, z, 4.6f, y0, z, 1.8f, y0, z);
+    }
+
+    /** 下部格栅 */
+    public static void drawGrille(VertexConsumer vc, Matrix4f m, int light, int overlay) {
+        float z = -THICK - 0.05f, x = 3.6f, h = 0.45f;
+        for (int i = 0; i < 3; i++) {
+            float y = -5.2f + i * 1.1f;
+            quad(vc, m, light, overlay, 20, 20, 26,
+                    -x, y + h, z, x, y + h, z, x, y, z, -x, y, z);
+        }
+    }
+
+    public static void quad(VertexConsumer vc, Matrix4f m, int light, int overlay,
+                            float r, int g, int b,
+                            float x1, float y1, float z1, float x2, float y2, float z2,
+                            float x3, float y3, float z3, float x4, float y4, float z4) {
+        int cr = (int) (r * 255), cg = (int) (g * 255), cb = (int) (b * 255);
+        vc.addVertex(m, x1, y1, z1).setColor(cr, cg, cb, 255).setUv(0, 0).setOverlay(overlay).setLight(light).setNormal(0, 0, -1);
+        vc.addVertex(m, x2, y2, z2).setColor(cr, cg, cb, 255).setUv(1, 0).setOverlay(overlay).setLight(light).setNormal(0, 0, -1);
+        vc.addVertex(m, x3, y3, z3).setColor(cr, cg, cb, 255).setUv(1, 1).setOverlay(overlay).setLight(light).setNormal(0, 0, -1);
+        vc.addVertex(m, x4, y4, z4).setColor(cr, cg, cb, 255).setUv(0, 1).setOverlay(overlay).setLight(light).setNormal(0, 0, -1);
+    }
+}
