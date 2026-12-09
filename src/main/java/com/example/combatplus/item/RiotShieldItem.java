@@ -145,6 +145,9 @@ public class RiotShieldItem extends Item implements GeoItem {
         data.stamina -= 30;
         data.dashCooldown = ShieldData.DASH_COOLDOWN;
         data.lastActionTick = player.tickCount;
+        // 启动持续冲撞：接下来 12 tick 内一路判定，撞到人就停
+        data.dashTicks = 12;
+        data.dashHit.clear();
 
         Vec3 look = player.getLookAngle().scale(1.35D);
         player.setDeltaMovement(look.x, player.getDeltaMovement().y * 0.2D + 0.12D, look.z);
