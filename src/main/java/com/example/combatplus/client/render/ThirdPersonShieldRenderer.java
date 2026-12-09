@@ -88,9 +88,9 @@ public class ThirdPersonShieldRenderer {
         }
         float side = sideAnim;
 
-        pose.translate(0.26f * side, 0.0, -0.62f + 0.10f * side);   // 身前，跑步小幅右移
+        pose.translate(0.46f * side, 0.0, -0.62f + 0.16f * side);   // 跑步右移加大
         if (side > 0f) {
-            pose.mulPose(Axis.YP.rotationDegrees(-16f * side));
+            pose.mulPose(Axis.YP.rotationDegrees(-34f * side));
         }
         pose.scale(0.150f, 0.150f, 0.150f);
 
