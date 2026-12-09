@@ -86,7 +86,9 @@ public class ThirdPersonShieldRenderer {
         Matrix4f m = pose.last().pose();
         int ov = OverlayTexture.NO_OVERLAY;
 
-        ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f);
+        // 窗口缩小到只露头部（宽 ±1.3 单位，高 2.2~4.6）
+        ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f,
+                1.3f, 4.6f, 2.2f);
         ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
         ShieldMesh.drawGrille(vc, m, light, ov);
 
