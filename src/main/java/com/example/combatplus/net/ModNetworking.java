@@ -13,6 +13,11 @@ public class ModNetworking {
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToServer(
+                ShieldBashPayload.TYPE,
+                ShieldBashPayload.STREAM_CODEC,
+                ServerPayloadHandler::handleBash
+        );
         registrar.playToClient(
                 ShieldSyncPayload.TYPE,
                 ShieldSyncPayload.STREAM_CODEC,
