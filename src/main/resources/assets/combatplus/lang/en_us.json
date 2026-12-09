@@ -19,5 +19,6 @@
   "msg.combatplus.window_broken": "Viewport shattered! Head exposed",
   "msg.combatplus.shield_bash": "Shield bash",
   "msg.combatplus.combo": "%s reached %s kill combo!",
-  "msg.combatplus.dash_cd": "Dash cooldown: %ss"
+  "msg.combatplus.dash_cd": "Dash cooldown: %ss",
+  "msg.combatplus.cannot_move": "Cannot move shield while deployed"
 }
