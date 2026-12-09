@@ -42,6 +42,11 @@ public class ShieldTickEvents {
             checkArmorDurability(player);
         }
 
+        // 每 20 tick 检查一次：背包里只允许有一把盾
+        if (player.tickCount % 20 == 0) {
+            enforceSingleShield(player);
+        }
+
         // 每 5 tick 把状态同步给客户端（HUD 用）
         if (player.tickCount % 5 == 0 && player instanceof net.minecraft.server.level.ServerPlayer sp) {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp,
@@ -53,6 +58,12 @@ public class ShieldTickEvents {
     private static void tickCooldownAndLock(Player player, ShieldData data) {
         if (data.cooldown > 0) {
             data.cooldown--;
+        }
+        if (data.dashCooldown > 0) {
+            data.dashCooldown--;
+        }
+        if (data.bashCooldown > 0) {
+            data.bashCooldown--;
         }
         if (data.switchLock) {
             if (--data.switchLockTicks <= 0) {
@@ -124,20 +135,39 @@ public class ShieldTickEvents {
         data.wasHolding = holding;
 
         if (!holding && data.deployed) {
-            // 切走：立刻失去防护，进入后摇
+            // 切走：立刻失去防护，进入后摇；记住"合上但没收起"
             data.deployed = false;
             data.switchLock = true;
             data.switchLockTicks = ShieldData.SWITCH_LOCK_TICKS;
             data.resumeAfterSwitch = true;
-        } else if (holding && data.switchLock) {
-            // 切回：前摇照旧，结束后自动举盾
-            data.resumeAfterSwitch = true;
+        } else if (holding && data.resumeAfterSwitch && !data.deployed) {
+            // 切回：0.5 秒前摇，结束后自动恢复举盾（不用再按右键）
+            data.switchLock = true;
+            data.switchLockTicks = ShieldData.SWITCH_LOCK_TICKS;
         }
     }
 
     private static boolean holdingShield(Player player) {
         ItemStack main = player.getMainHandItem();
         return main.getItem() == ModItems.TACTICAL_SHIELD.get();
+    }
+
+    /** 背包里只保留一把盾，多出来的直接掉在地上 */
+    private static void enforceSingleShield(Player player) {
+        int found = 0;
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.isEmpty() || stack.getItem() != ModItems.TACTICAL_SHIELD.get()) {
+                continue;
+            }
+            found++;
+            if (found > 1) {
+                ItemStack extra = stack.copy();
+                inv.setItem(i, ItemStack.EMPTY);
+                player.drop(extra, false);
+            }
+        }
     }
 
     private static void checkArmorDurability(Player player) {
