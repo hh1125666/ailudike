@@ -45,11 +45,7 @@ public class FirstPersonShieldRenderer {
             return;
         }
 
-        // 架设中、或者收起动画还没播完，都由我们接管
-        if (!ClientShieldState.deployed && animProgress <= 0.02f) {
-            return;
-        }
-
+        // 只要主手是盾就由我们接管，避免切出瞬间露出原版方块模型
         event.setCanceled(true);
 
         if (!logged) {
