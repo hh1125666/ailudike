@@ -73,6 +73,26 @@ public class FirstPersonShieldRenderer {
         float p = animProgress;
         float ease = p * p * (3 - 2 * p);   // 平滑曲线
 
+        // ---- 走路/跑步摇晃 ----
+        float partial = event.getPartialTick();
+        float time = player.tickCount + partial;
+        boolean moving = player.getDeltaMovement().horizontalDistanceSqr() > 0.0025
+                && player.onGround();
+        float bobY = 0f, bobX = 0f, rollDeg = 0f, pitchDeg = 0f;
+        if (moving) {
+            // 跑步幅度和频率都更大
+            float amp = sprinting ? 0.020f : 0.0075f;
+            float freq = sprinting ? 0.85f : 0.42f;
+            bobY = (float) Math.sin(time * freq) * amp;
+            bobX = (float) Math.cos(time * freq * 0.5) * amp * 0.6f;
+            rollDeg = (float) Math.sin(time * freq * 0.5) * (sprinting ? 2.2f : 0.8f);
+            pitchDeg = (float) Math.cos(time * freq) * (sprinting ? 1.6f : 0.6f);
+        }
+        bobY *= ease;
+        bobX *= ease;
+        rollDeg *= ease;
+        pitchDeg *= ease;
+
         pose.pushPose();
 
         // 镜头坐标系：-Z 向前
@@ -82,11 +102,14 @@ public class FirstPersonShieldRenderer {
         float baseY = 0.07f - (1f - ease) * 0.80f;   // 收起时沉到屏幕下方
         float baseZ = -0.90f + (1f - ease) * 0.30f;  // 0.9 格距离，有明显纵深
 
-        pose.translate(baseX, baseY, baseZ);
+        pose.translate(baseX + bobX, baseY + bobY, baseZ);
         if (sprinting) {
             pose.mulPose(Axis.YP.rotationDegrees(-22f * ease));
         }
-        pose.mulPose(Axis.XP.rotationDegrees(4f + (1f - ease) * 35f));
+        pose.mulPose(Axis.XP.rotationDegrees(4f + pitchDeg + (1f - ease) * 35f));
+        if (rollDeg != 0f) {
+            pose.mulPose(Axis.ZP.rotationDegrees(rollDeg));
+        }
 
         float sc = 0.132f * (0.55f + 0.45f * ease);
         pose.scale(sc, sc, sc);
