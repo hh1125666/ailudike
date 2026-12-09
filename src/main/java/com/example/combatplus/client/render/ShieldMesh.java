@@ -116,16 +116,25 @@ public final class ShieldMesh {
                 -w, y2, z, w, y2, z, w, y1, z, -w, y1, z);
     }
 
-    /** 顶部两肩 */
+    /** 顶部两肩：同样带弧度和厚度 */
     public static void drawShoulders(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                      float r, float g, float b) {
-        float y0 = TOP, y1 = TOP + 2.2f, z = -THICK;
-        // 左肩
-        quad(vc, m, light, overlay, r, g, b,
-                -4.6f, y1, z, -1.8f, y1, z, -1.8f, y0, z, -4.6f, y0, z);
-        // 右肩
-        quad(vc, m, light, overlay, r, g, b,
-                1.8f, y1, z, 4.6f, y1, z, 4.6f, y0, z, 1.8f, y0, z);
+        float y0 = TOP - 0.1f, y1 = TOP + 2.4f;
+        for(int i = 0; i < SEGS; i++){
+            float t0 = (float) i / SEGS * 2 - 1;
+            float t1 = (float) (i + 1) / SEGS * 2 - 1;
+            float a0 = (float) Math.toRadians(HALF_ANGLE * t0);
+            float a1 = (float) Math.toRadians(HALF_ANGLE * t1);
+            float x0 = RADIUS * (float) Math.sin(a0);
+            float x1 = RADIUS * (float) Math.sin(a1) + 0.12f;
+            float z0 = RADIUS * (float) (1 - Math.cos(a0));
+            float z1 = RADIUS * (float) (1 - Math.cos(a1));
+            // 只画两肩（中间凹口跳空）
+            boolean left  = x1 <= -1.6f;
+            boolean right = x0 >= 1.6f;
+            if(!left && !right) continue;
+            seg(vc, m, light, overlay, r, g, b, x0, y0, x1, y1, z0, z1);
+        }
     }
 
     /** 下部格栅 */
