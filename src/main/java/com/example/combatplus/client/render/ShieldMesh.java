@@ -59,13 +59,16 @@ public final class ShieldMesh {
                              && !(x0 <= -holeW && x1 <= -holeW);
             boolean overlapsHole = Math.max(x0, x1) > -holeW && Math.min(x0, x1) < holeW;
 
+            // 弧面明暗：正对镜头的段最亮，两侧渐暗
+            float mid = (x0 + x1) * 0.5f;
+            float shade = 1.0f - Math.min(0.55f, Math.abs(mid) / 8.0f);
+            float sr = r * shade, sg = g * shade, sb = b * shade;
+
             if (!overlapsHole) {
-                // 完全在窗口左右两侧：整段实心
-                seg(vc, m, light, overlay, r, g, b, x0, BOTTOM, x1, TOP, z0, z1);
+                seg(vc, m, light, overlay, sr, sg, sb, x0, BOTTOM, x1, TOP, z0, z1);
             } else {
-                // 与窗口重叠：只画窗口上方和下方
-                seg(vc, m, light, overlay, r, g, b, x0, holeTop, x1, TOP, z0, z1);
-                seg(vc, m, light, overlay, r, g, b, x0, BOTTOM, x1, holeBottom, z0, z1);
+                seg(vc, m, light, overlay, sr, sg, sb, x0, holeTop, x1, TOP, z0, z1);
+                seg(vc, m, light, overlay, sr, sg, sb, x0, BOTTOM, x1, holeBottom, z0, z1);
             }
         }
     }
@@ -76,12 +79,21 @@ public final class ShieldMesh {
         if (y1 - y0 < 0.01f) {
             return;
         }
+        // 正面：亮
         quad(vc, m, light, overlay, r, g, b,
                 x0, y1, z0 - THICK, x1, y1, z1 - THICK,
                 x1, y0, z1 - THICK, x0, y0, z0 - THICK);
-        quad(vc, m, light, overlay, r * 0.7f, g * 0.7f, b * 0.7f,
+        // 背面：暗
+        quad(vc, m, light, overlay, r * 0.45f, g * 0.45f, b * 0.45f,
                 x1, y1, z1 + THICK, x0, y1, z0 + THICK,
                 x0, y0, z0 + THICK, x1, y0, z1 + THICK);
+        // 上下边缘：中等亮度，做出厚度
+        quad(vc, m, light, overlay, r * 0.75f, g * 0.75f, b * 0.75f,
+                x0, y1, z0 - THICK, x1, y1, z1 - THICK,
+                x1, y1, z1 + THICK, x0, y1, z0 + THICK);
+        quad(vc, m, light, overlay, r * 0.6f, g * 0.6f, b * 0.6f,
+                x0, y0, z0 - THICK, x1, y0, z1 - THICK,
+                x1, y0, z1 + THICK, x0, y0, z0 + THICK);
     }
 
     /** 观察窗（深色玻璃） */
