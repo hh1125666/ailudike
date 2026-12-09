@@ -99,9 +99,10 @@ public class ThirdPersonShieldRenderer {
             ClientShieldState.punchAnim = 0f;
         }
         float push = ClientShieldState.punchAnim * 0.22f;
-        pose.translate(1.18f * side, 0.0, -0.62f + 0.30f * side - push);   // 贴右侧，撞击前顶
+        // 站立：身前；跑步：转到身体右侧、盾面朝右、贴住身体
+        pose.translate(0.55f * side, 0.0, -0.62f + 0.52f * side - push);
         if (side > 0f) {
-            pose.mulPose(Axis.YP.rotationDegrees(-12f * side));
+            pose.mulPose(Axis.YP.rotationDegrees(-90f * side));   // 整体转 90°
         }
         pose.scale(-0.150f * ease, 0.150f * ease, 0.150f * ease);   // X 取负：凹面贴身体
 
