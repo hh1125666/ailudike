@@ -70,8 +70,6 @@ public class ThirdPersonShieldRenderer {
         MultiBufferSource buffer = event.getMultiBufferSource();
         int light = event.getPackedLight();
 
-        boolean holding = main.getItem() == ModItems.TACTICAL_SHIELD.get();
-        com.example.combatplus.client.ShieldAnimState.tick(holding, ClientShieldState.deployed);
         float ease = com.example.combatplus.client.ShieldAnimState.ease();
         if (ease <= 0.01f) {
             return;   // 完全折叠就不画
