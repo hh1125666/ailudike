@@ -2,11 +2,11 @@ package com.example.combatplus.effect;
 
 import com.example.combatplus.CombatPlus;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -17,7 +17,19 @@ public class ModEffects {
 
     /** 防爆套装：标记用，具体防护逻辑在事件里 */
     public static final DeferredHolder<MobEffect, MobEffect> BLAST_SUIT =
-            REGISTER.register("blast_suit", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x2B4C7E) {
-            });
+            REGISTER.register("blast_suit",
+                    () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x2B4C7E) {});
 
-    /** 疲劳：移速 -90% */}
+    /** 僵直：无法移动、跳跃、攻击、使用物品 */
+    public static final DeferredHolder<MobEffect, MobEffect> STUN =
+            REGISTER.register("stun", () -> new MobEffect(MobEffectCategory.HARMFUL, 0x404850) {
+                {
+                    addAttributeModifier(Attributes.MOVEMENT_SPEED,
+                            ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "stun_slow"),
+                            -1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                    addAttributeModifier(Attributes.JUMP_STRENGTH,
+                            ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "stun_jump"),
+                            -1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                }
+            });
+}
