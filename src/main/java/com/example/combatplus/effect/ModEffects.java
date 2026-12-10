@@ -20,13 +20,4 @@ public class ModEffects {
             REGISTER.register("blast_suit", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x2B4C7E) {
             });
 
-    /** 疲劳：移速 -90% */
-    public static final DeferredHolder<MobEffect, MobEffect> FATIGUE =
-            REGISTER.register("fatigue", () -> new MobEffect(MobEffectCategory.HARMFUL, 0x444444) {
-                {
-                    addAttributeModifier(Attributes.MOVEMENT_SPEED,
-                            ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "fatigue_slow"),
-                            -0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-                }
-            });
-}
+    /** 疲劳：移速 -90% */}
