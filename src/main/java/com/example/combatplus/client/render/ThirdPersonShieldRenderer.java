@@ -70,16 +70,12 @@ public class ThirdPersonShieldRenderer {
         MultiBufferSource buffer = event.getMultiBufferSource();
         int light = event.getPackedLight();
 
-        raiseAnim += ((ClientShieldState.deployed ? 1f : 0f) - raiseAnim) * 0.25f;
-        // 架设瞬间不要停在 0，否则会有几帧露出原版方块模型
-        if (ClientShieldState.deployed && raiseAnim < 0.12f) {
-            raiseAnim = 0.12f;
+        boolean holding = main.getItem() == ModItems.TACTICAL_SHIELD.get();
+        com.example.combatplus.client.ShieldAnimState.tick(holding, ClientShieldState.deployed);
+        float ease = com.example.combatplus.client.ShieldAnimState.ease();
+        if (ease <= 0.01f) {
+            return;   // 完全折叠就不画
         }
-        if (raiseAnim <= 0.02f) {
-            raiseAnim = 0f;
-            return;
-        }
-        float ease = raiseAnim * raiseAnim * (3 - 2 * raiseAnim);
 
         pose.pushPose();
         // 站到玩家身上，再按头部朝向旋转
