@@ -85,7 +85,9 @@ public class ThirdPersonShieldRenderer {
 
         // 跑步且在地面才移到右侧；起跳自动回正
         double speed2 = player.getDeltaMovement().horizontalDistanceSqr();
-        boolean sprinting = (player.isSprinting() || speed2 > 0.02D) && player.onGround();
+        boolean hooking = com.example.combatplus.net.ClientHookState.active;
+        boolean sprinting = hooking
+                || ((player.isSprinting() || speed2 > 0.02D) && player.onGround());
         sideAnim += ((sprinting ? 1f : 0f) - sideAnim) * 0.22f;
         if (sideAnim < 0.01f) {
             sideAnim = 0f;
