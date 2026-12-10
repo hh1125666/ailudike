@@ -1178,37 +1178,27 @@
   ],
   "display": {
     "thirdperson_righthand": {
-      "rotation": [
+      "translation": [
         0,
-        90,
+        0,
         0
       ],
-      "translation": [
-        10,
-        6,
-        -4
-      ],
       "scale": [
-        1,
-        1,
-        1
+        0,
+        0,
+        0
       ]
     },
     "thirdperson_lefthand": {
-      "rotation": [
+      "translation": [
         0,
-        90,
+        0,
         0
       ],
-      "translation": [
-        10,
-        6,
-        12
-      ],
       "scale": [
-        1,
-        1,
-        1
+        0,
+        0,
+        0
       ]
     },
     "firstperson_righthand": {
