@@ -18,11 +18,6 @@ public class ModNetworking {
                 ShieldBashPayload.STREAM_CODEC,
                 ServerPayloadHandler::handleBash
         );
-        registrar.playToServer(
-                ShieldActionPayload.TYPE,
-                ShieldActionPayload.STREAM_CODEC,
-                ServerPayloadHandler::handleAction
-        );
         registrar.playToClient(
                 ShieldSyncPayload.TYPE,
                 ShieldSyncPayload.STREAM_CODEC,
