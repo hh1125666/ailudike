@@ -71,9 +71,13 @@ public class ThirdPersonShieldRenderer {
         int light = event.getPackedLight();
 
         raiseAnim += ((ClientShieldState.deployed ? 1f : 0f) - raiseAnim) * 0.25f;
+        // 架设瞬间不要停在 0，否则会有几帧露出原版方块模型
+        if (ClientShieldState.deployed && raiseAnim < 0.12f) {
+            raiseAnim = 0.12f;
+        }
         if (raiseAnim <= 0.02f) {
             raiseAnim = 0f;
-            return;   // 完全收起就不画
+            return;
         }
         float ease = raiseAnim * raiseAnim * (3 - 2 * raiseAnim);
 
