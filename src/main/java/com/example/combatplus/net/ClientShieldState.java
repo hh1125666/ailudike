@@ -10,6 +10,7 @@ public final class ClientShieldState {
     public static int windowHp = 150;
     public static boolean deployed;
     public static boolean windowBroken;
+    public static int cooldown;
     public static long lastUpdate;
     /** 撞击动画：1 = 刚开始前顶，随时间衰减到 0 */
     public static float punchAnim = 0f;
