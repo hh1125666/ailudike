@@ -125,7 +125,9 @@ public class FirstPersonShieldRenderer {
         }
 
         float sc = 0.132f * (0.55f + 0.45f * ease);
-        pose.scale(sc, sc, sc);
+        float wScale = 0.12f + 0.88f * ease;
+        float hScale = 0.60f + 0.40f * ease;
+        pose.scale(sc * wScale, sc * hScale, sc);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(TEX));
         Matrix4f m = pose.last().pose();
