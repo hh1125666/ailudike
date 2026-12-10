@@ -59,43 +59,6 @@ public class RiotShieldItem extends Item {
         return InteractionResultHolder.success(stack);
     }
 
-    /** 长按完成的动作：0=开盾，1=卸盾 */
-    public static void doAction(Player player, int action) {
-        ShieldData data = ShieldData.get(player);
-        if (player.getMainHandItem().getItem() != ModItems.TACTICAL_SHIELD.get()) {
-            return;
-        }
-        if (action == 0) {
-            if (data.deployed) {
-                return;
-            }
-            if (data.cooldown > 0) {
-                int sec = (data.cooldown + 19) / 20;
-                player.displayClientMessage(
-                        Component.translatable("msg.combatplus.cooldown", sec).withStyle(ChatFormatting.RED), true);
-                return;
-            }
-            data.deployed = true;
-            syncFoldedVisual(player, false);
-            data.stamina = Math.max(data.stamina, ShieldData.MAX_STAMINA / 2);
-            if (!data.blastSuit) {
-                data.blastSuit = true;
-                data.blastSuitTicks = 0;   // 不再倒计时
-                player.addEffect(new MobEffectInstance(ModEffects.BLAST_SUIT,
-                        Integer.MAX_VALUE, 0, false, false, true));
-                player.displayClientMessage(
-                        Component.translatable("msg.combatplus.blast_suit_on").withStyle(ChatFormatting.AQUA), true);
-            }
-            player.displayClientMessage(
-                    Component.translatable("msg.combatplus.shield_up").withStyle(ChatFormatting.GREEN), true);
-        } else {
-            if (!data.deployed) {
-                return;
-            }
-            lowerShield(player, data, true);
-        }
-    }
-
     /** 左键盾击：前方 120°、2 格内全部命中 */
     public static void doBash(Player player) {
         ShieldData data = ShieldData.get(player);
@@ -135,40 +98,7 @@ public class RiotShieldItem extends Item {
         }
         ShieldData data = ShieldData.get(player);
 
-        // ---- 主动卸盾 ----
-        if (player.isShiftKeyDown()) {
-            if (data.deployed) {
-                lowerShield(player, data, true);
-            }
-            return;
-        }
-
-        // ---- 未架设：开盾 ----
-        if (!data.deployed) {
-            if (data.cooldown > 0) {
-                int sec = (data.cooldown + 19) / 20;
-                player.displayClientMessage(
-                        Component.translatable("msg.combatplus.cooldown", sec).withStyle(ChatFormatting.RED), true);
-                return;
-            }
-            data.deployed = true;
-            syncFoldedVisual(player, false);
-            data.stamina = Math.max(data.stamina, ShieldData.MAX_STAMINA / 2);
-            if (!data.blastSuit) {
-                data.blastSuit = true;
-                player.addEffect(new MobEffectInstance(ModEffects.BLAST_SUIT,
-                        Integer.MAX_VALUE, 0, false, false, true));
-                player.displayClientMessage(
-                        Component.translatable("msg.combatplus.blast_suit_on").withStyle(ChatFormatting.AQUA), true);
-            }
-            player.displayClientMessage(
-                    Component.translatable("msg.combatplus.shield_up").withStyle(ChatFormatting.GREEN), true);
-            return;
-        }
         // ---- 已架设：冲刺撞击 ----
-        if (data.switchLock) {
-            return;
-        }
         if (data.dashCooldown > 0) {
             player.displayClientMessage(
                     Component.translatable("msg.combatplus.dash_cd",
@@ -218,9 +148,7 @@ public class RiotShieldItem extends Item {
         player.removeEffect(ModEffects.BLAST_SUIT);
         
 
-        if (applyCooldown) {
-            data.cooldown = ShieldData.COOLDOWN_TICKS;
-        }
+
         player.displayClientMessage(
                 Component.translatable("msg.combatplus.shield_lowered").withStyle(ChatFormatting.YELLOW), true);
     }
