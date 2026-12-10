@@ -29,7 +29,7 @@ public class ThirdPersonShieldRenderer {
     private static final ResourceLocation TEX =
             ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "textures/item/shield_plate.png");
 
-    private static ItemStack hidden = ItemStack.EMPTY;
+    private static final java.util.Map<java.util.UUID, ItemStack> HIDDEN = new java.util.HashMap<>();
     /** 0 = 正前方，1 = 右侧，用于走路↔跑步的平滑过渡 */
     private static float sideAnim = 0f;
     /** 举盾过渡：0 = 收起，1 = 架设 */
@@ -39,10 +39,8 @@ public class ThirdPersonShieldRenderer {
     @SubscribeEvent
     public static void onRenderPre(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
-        if (player.getMainHandItem().getItem() == ModItems.TACTICAL_SHIELD.get()
-                && player == Minecraft.getInstance().player
-                && ClientShieldState.deployed) {
-            hidden = player.getMainHandItem();
+        if (player.getMainHandItem().getItem() == ModItems.TACTICAL_SHIELD.get()) {
+            HIDDEN.put(player.getUUID(), player.getMainHandItem());
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
     }
@@ -50,9 +48,9 @@ public class ThirdPersonShieldRenderer {
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Post event) {
         // 先把主手恢复，再画盾
-        if (!hidden.isEmpty()) {
-            event.getEntity().setItemInHand(InteractionHand.MAIN_HAND, hidden);
-            hidden = ItemStack.EMPTY;
+        ItemStack restore = HIDDEN.remove(event.getEntity().getUUID());
+        if (restore != null && !restore.isEmpty()) {
+            event.getEntity().setItemInHand(InteractionHand.MAIN_HAND, restore);
         }
         Player player = event.getEntity();
         if (player == null || !player.isAlive()) {
@@ -62,15 +60,13 @@ public class ThirdPersonShieldRenderer {
         if (main.getItem() != ModItems.TACTICAL_SHIELD.get()) {
             return;
         }
-        // 目前只有本地玩家有同步状态
-        if (player != Minecraft.getInstance().player) {
-            return;
-        }
+        // 其他玩家：主手有盾就渲染（手持即架设）
         PoseStack pose = event.getPoseStack();
         MultiBufferSource buffer = event.getMultiBufferSource();
         int light = event.getPackedLight();
 
-        float ease = com.example.combatplus.client.ShieldAnimState.ease();
+        boolean isLocal = player == Minecraft.getInstance().player;
+        float ease = isLocal ? com.example.combatplus.client.ShieldAnimState.ease() : 1f;
         if (ease <= 0.001f) {
             return;   // 完全折叠就不画
         }
@@ -85,7 +81,7 @@ public class ThirdPersonShieldRenderer {
 
         // 跑步且在地面才移到右侧；起跳自动回正
         double speed2 = player.getDeltaMovement().horizontalDistanceSqr();
-        boolean hooking = com.example.combatplus.net.ClientHookState.active;
+        boolean hooking = isLocal && com.example.combatplus.net.ClientHookState.active;
         boolean sprinting = hooking
                 || ((player.isSprinting() || speed2 > 0.02D) && player.onGround());
         sideAnim += ((sprinting ? 1f : 0f) - sideAnim) * 0.22f;
