@@ -112,8 +112,8 @@ public class FirstPersonShieldRenderer {
             ClientShieldState.punchAnim = 0f;
         }
         float push = ClientShieldState.punchAnim * 0.20f;
-        float baseY = -0.42f - (1f - ease) * 0.70f;   // 下移让窗口对准视平线
-        float baseZ = -0.95f + (1f - ease) * 0.30f;  // 0.95 格，边缘畸变小
+        float baseY = 0.07f - (1f - ease) * 0.80f;   // 昨晚的高度
+        float baseZ = -0.90f + (1f - ease) * 0.30f;  // 昨晚的距离
 
         pose.translate(baseX + bobX, baseY + bobY, baseZ - push);
         if (side > 0f) {
@@ -124,7 +124,7 @@ public class FirstPersonShieldRenderer {
             pose.mulPose(Axis.ZP.rotationDegrees(rollDeg));
         }
 
-        float sc = 0.105f * (0.55f + 0.45f * ease);
+        float sc = 0.132f * (0.55f + 0.45f * ease);
         pose.scale(sc, sc, sc);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(TEX));
@@ -133,7 +133,7 @@ public class FirstPersonShieldRenderer {
 
         // 观察窗区域不画任何东西 → 真正镂空，能看到外面
         // 先把所有不透明部件画完
-        ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f);
+        ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f, 4.8f, 5.0f, -1.4f);
         ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
         ShieldMesh.drawGrille(vc, m, light, ov);
         ShieldMesh.drawDetails(vc, m, light, ov, 0.16f, 0.26f, 0.55f);
@@ -141,7 +141,7 @@ public class FirstPersonShieldRenderer {
         // 最后画半透明玻璃，避免中途切换 RenderType 打乱 BufferBuilder
         VertexConsumer glass = buffer.getBuffer(RenderType.entityTranslucent(TEX));
         float hpRatio = Math.max(0f, Math.min(1f, ClientShieldState.windowHp / 150f));
-        ShieldMesh.drawGlass(glass, m, light, ov, 4.6f, 3.0f, 6.6f, hpRatio);
+        ShieldMesh.drawGlass(glass, m, light, ov, 4.8f, -1.4f, 5.0f, hpRatio);
 
         pose.popPose();
     }
