@@ -1,0 +1,106 @@
+package com.example.combatplus.event;
+
+import com.example.combatplus.CombatPlus;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * 钩爪牵引：被钩住的实体每 tick 朝发射者水平移动一小段，贴地滑行。
+ */
+@EventBusSubscriber(modid = CombatPlus.MODID)
+public final class GrappleManager {
+
+    /** 目标 UUID → 发射者 UUID */
+    private static final Map<UUID, UUID> HOOKED = new ConcurrentHashMap<>();
+    /** 目标 UUID → 剩余 tick */
+    private static final Map<UUID, Integer> TIMEOUT = new ConcurrentHashMap<>();
+
+    /** 每 tick 水平移动量 */
+    private static final double STEP = 0.55D;
+    /** 拉到位判定距离 */
+    private static final double ARRIVE = 1.8D;
+    /** 最长持续时间 */
+    private static final int MAX_TICKS = 60;
+
+    private GrappleManager() {}
+
+    public static void hook(Entity target, Player owner) {
+        HOOKED.put(target.getUUID(), owner.getUUID());
+        TIMEOUT.put(target.getUUID(), MAX_TICKS);
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (HOOKED.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<UUID, UUID> e : HOOKED.entrySet()) {
+            UUID targetId = e.getKey();
+            UUID ownerId = e.getValue();
+
+            int left = TIMEOUT.getOrDefault(targetId, 0) - 1;
+            if (left <= 0) {
+                release(targetId);
+                continue;
+            }
+            TIMEOUT.put(targetId, left);
+
+            Entity target = findEntity(event, targetId);
+            Player owner = findPlayer(event, ownerId);
+            if (target == null || owner == null || !target.isAlive()) {
+                release(targetId);
+                continue;
+            }
+            if (target.level() != owner.level()) {
+                release(targetId);
+                continue;
+            }
+
+            Vec3 tp = target.position();
+            Vec3 op = owner.position();
+            double dx = op.x - tp.x;
+            double dz = op.z - tp.z;
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            if (dist <= ARRIVE) {
+                release(targetId);
+                continue;
+            }
+
+            // 水平牵引，垂直速度清零 → 贴地滑行
+            double nx = dx / dist * Math.min(STEP, dist - ARRIVE);
+            double nz = dz / dist * Math.min(STEP, dist - ARRIVE);
+            target.setPos(tp.x + nx, tp.y, tp.z + nz);
+            target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
+            target.fallDistance = 0;
+            target.hurtMarked = true;
+        }
+    }
+
+    private static Entity findEntity(ServerTickEvent event, UUID id) {
+        for (ServerLevel level : event.getServer().getAllLevels()) {
+            Entity e = level.getEntity(id);
+            if (e != null) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    private static Player findPlayer(ServerTickEvent event, UUID id) {
+        return event.getServer().getPlayerList().getPlayer(id);
+    }
+
+    private static void release(UUID id) {
+        HOOKED.remove(id);
+        TIMEOUT.remove(id);
+    }
+}
