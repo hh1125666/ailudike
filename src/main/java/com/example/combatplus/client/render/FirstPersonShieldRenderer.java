@@ -125,9 +125,9 @@ public class FirstPersonShieldRenderer {
         }
 
         float sc = 0.132f * (0.55f + 0.45f * ease);
-        float wScale = 0.12f + 0.88f * ease;
+        float halfAngle = 4f + 41f * ease;
         float hScale = 0.60f + 0.40f * ease;
-        pose.scale(sc * wScale, sc * hScale, sc);
+        pose.scale(sc, sc * hScale, sc);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(TEX));
         Matrix4f m = pose.last().pose();
@@ -135,7 +135,7 @@ public class FirstPersonShieldRenderer {
 
         // 观察窗区域不画任何东西 → 真正镂空，能看到外面
         // 先把所有不透明部件画完
-        ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f, 4.8f, 5.0f, -1.4f);
+        ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f, 4.8f, 5.0f, -1.4f, halfAngle);
         ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
         ShieldMesh.drawGrille(vc, m, light, ov);
         ShieldMesh.drawDetails(vc, m, light, ov, 0.16f, 0.26f, 0.55f);
