@@ -75,6 +75,10 @@ public class GrapplingHookItem extends Item {
         if (target != null && !blocked) {
             // 命中伤害
             target.hurt(player.damageSources().playerAttack(player), 3.0F);
+            if (target instanceof net.minecraft.world.entity.player.Player victim) {
+                victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        com.example.combatplus.effect.ModEffects.HOOKED, 60, 0, false, false, true));
+            }
             com.example.combatplus.event.GrappleManager.hook(target, player);
             player.displayClientMessage(
                     Component.translatable("msg.combatplus.hook_hit")
