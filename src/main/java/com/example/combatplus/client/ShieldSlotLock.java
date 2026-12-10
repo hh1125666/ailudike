@@ -32,11 +32,7 @@ public class ShieldSlotLock {
 
         boolean animating = ShieldAnimState.progress > 0.01f && ShieldAnimState.progress < 0.99f;
 
-        int cur = player.getInventory().selected;
-        if (lockedSlot < 0) {
-            lockedSlot = cur;
-            return;
-        }
+        // 无动画，不再锁定
         if (cur != lockedSlot) {
             // 玩家想切走
             if (ShieldAnimState.progress > 0.01f) {
