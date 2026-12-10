@@ -61,6 +61,12 @@ public final class ShieldUtil {
                 if (hitSet != null) {
                     hitSet.add(e.getUUID());
                 }
+                // 命中玩家：不击退，改为僵直 1 秒
+                if (le instanceof Player victim) {
+                    victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            com.example.combatplus.effect.ModEffects.STUN, 20, 0, false, false, true));
+                    continue;
+                }
                 if (knockback > 0) {
                     Vec3 dir = e.position().subtract(player.position()).normalize().scale(knockback);
                     e.push(dir.x, 0.35D, dir.z);
