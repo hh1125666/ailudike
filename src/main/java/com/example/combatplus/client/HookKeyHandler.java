@@ -53,6 +53,10 @@ public final class HookKeyHandler {
                 || off.getItem() != ModItems.GRAPPLING_HOOK.get()) {
             return;
         }
+        // 冷却中不发射，也不进入侧盾姿态
+        if (player.getCooldowns().isOnCooldown(off.getItem())) {
+            return;
+        }
         ClientHookState.active = true;
         ClientHookState.holdTicks = 40;
         PacketDistributor.sendToServer(new ShieldHookPayload());
