@@ -8,6 +8,14 @@ public final class ServerPayloadHandler {
 
     private ServerPayloadHandler() {}
 
+    public static void handleAction(ShieldActionPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer sp) {
+                RiotShieldItem.doAction(sp, payload.action());
+            }
+        });
+    }
+
     public static void handleBash(ShieldBashPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer sp) {
