@@ -9,6 +9,11 @@ public class ModItems {
 
     public static final DeferredRegister.Items REGISTER = DeferredRegister.createItems(CombatPlus.MODID);
 
+    public static final DeferredItem<Item> REPAIR_KIT = REGISTER.registerItem(
+            "repair_kit",
+            RepairKitItem::new,
+            new Item.Properties().stacksTo(16));
+
     public static final DeferredItem<Item> TACTICAL_SHIELD = REGISTER.registerItem(
             "tactical_shield",
             RiotShieldItem::new,
