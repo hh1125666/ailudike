@@ -53,29 +53,16 @@ public class ShieldTickEvents {
         if (player.tickCount % 5 == 0 && player instanceof net.minecraft.server.level.ServerPlayer sp) {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp,
                     new com.example.combatplus.net.ShieldSyncPayload(
-                            data.stamina, data.windowHp, data.deployed, data.windowBroken(), data.cooldown));
+                            data.stamina, data.windowHp, data.deployed, data.windowBroken(), 0));
         }
     }
 
     private static void tickCooldownAndLock(Player player, ShieldData data) {
-        if (data.cooldown > 0) {
-            data.cooldown--;
-        }
         if (data.dashCooldown > 0) {
             data.dashCooldown--;
         }
         if (data.bashCooldown > 0) {
             data.bashCooldown--;
-        }
-        if (data.switchLock) {
-            if (--data.switchLockTicks <= 0) {
-                data.switchLock = false;
-                // 前摇/后摇结束，若手上还是盾则恢复架设
-                if (holdingShield(player) && data.resumeAfterSwitch) {
-                    data.deployed = true;
-                    data.resumeAfterSwitch = false;
-                }
-            }
         }
     }
 
@@ -126,7 +113,7 @@ public class ShieldTickEvents {
             return;
         }
         boolean has = jump.getModifier(JUMP_MOD_ID) != null;
-        boolean want = data.deployed && !data.switchLock;
+        boolean want = data.deployed;
         if (want && !has) {
             jump.addTransientModifier(new AttributeModifier(JUMP_MOD_ID, -0.22D,
                     AttributeModifier.Operation.ADD_VALUE));
@@ -136,23 +123,25 @@ public class ShieldTickEvents {
     }
 
     /** 切走盾 → 0.5s 后摇（无防护）；切回盾 → 0.5s 前摇后自动恢复架设 */
+    /** 手持即架设：拿在手上就是开盾状态，切走自动卸下 */
     private static void tickHandSwitch(Player player, ShieldData data) {
-        boolean holding = holdingShield(player);
-        if (holding == data.wasHolding) {
+        boolean holding = player.getMainHandItem().getItem() == ModItems.TACTICAL_SHIELD.get();
+        if (holding == data.deployed) {
             return;
         }
-        data.wasHolding = holding;
-
-        if (!holding && data.deployed) {
-            // 切走：立刻失去防护，进入后摇；记住"合上但没收起"
-            data.deployed = false;
-            data.switchLock = true;
-            data.switchLockTicks = ShieldData.SWITCH_LOCK_TICKS;
-            data.resumeAfterSwitch = true;
-        } else if (holding && data.resumeAfterSwitch && !data.deployed) {
-            // 切回：0.5 秒前摇，结束后自动恢复举盾（不用再按右键）
-            data.switchLock = true;
-            data.switchLockTicks = ShieldData.SWITCH_LOCK_TICKS;
+        data.deployed = holding;
+        data.switchLock = false;
+        data.resumeAfterSwitch = false;
+        if (holding) {
+            data.stamina = Math.max(data.stamina, ShieldData.MAX_STAMINA / 2);
+            if (!data.blastSuit) {
+                data.blastSuit = true;
+                player.addEffect(new MobEffectInstance(ModEffects.BLAST_SUIT,
+                        Integer.MAX_VALUE, 0, false, false, true));
+            }
+        } else {
+            data.blastSuit = false;
+            player.removeEffect(ModEffects.BLAST_SUIT);
         }
     }
 
