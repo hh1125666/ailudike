@@ -101,7 +101,6 @@ public class ThirdPersonShieldRenderer {
         float backOff = 0f;   // 直接在身前展开
 
         // ---- 走路/跑步摇晃：吃原版行走相位，和腿同步 ----
-        float partial = event.getPartialTick();
         float walkPos = player.walkAnimation.position(partial);
         float walkSpeed = Math.min(1f, player.walkAnimation.speed(partial));
         float phase = walkPos * (float) Math.PI * 2f;
