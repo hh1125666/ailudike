@@ -23,5 +23,8 @@
   "msg.combatplus.cannot_move": "Cannot move shield while deployed",
   "item.combatplus.repair_kit": "Shield Repair Kit",
   "msg.combatplus.repaired": "Viewport repaired",
-  "msg.combatplus.no_shield_to_repair": "No damaged shield in inventory"
+  "msg.combatplus.no_shield_to_repair": "No damaged shield in inventory",
+  "item.combatplus.grappling_hook": "Multi Grapple Gun",
+  "msg.combatplus.hook_hit": "Target hooked and pulled",
+  "msg.combatplus.hook_return": "Hook returned"
 }
