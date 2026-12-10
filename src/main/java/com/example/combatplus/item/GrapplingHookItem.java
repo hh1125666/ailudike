@@ -43,6 +43,11 @@ public class GrapplingHookItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
         if (level.isClientSide) {
+            // 客户端：记录绳子起点与终点，用于渲染
+            Vec3 eye = player.getEyePosition();
+            Vec3 look = player.getLookAngle().normalize();
+            com.example.combatplus.client.render.GrappleRenderer.show(
+                    eye.add(look.scale(0.4D)), eye.add(look.scale(RANGE)), 20);
             return InteractionResultHolder.success(stack);
         }
 
