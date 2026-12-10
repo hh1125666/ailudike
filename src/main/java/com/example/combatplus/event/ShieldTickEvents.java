@@ -89,7 +89,7 @@ public class ShieldTickEvents {
         }
         data.blastSuit = false;
         data.fatigue = true;
-        data.deployed = false;
+        // 疲劳不卸盾：盾还在手上，只是不能冲刺、不回体力、无击退
         player.removeEffect(ModEffects.BLAST_SUIT);
         player.addEffect(new MobEffectInstance(ModEffects.FATIGUE, 20 * 60, 0, false, false, true));
         player.displayClientMessage(
