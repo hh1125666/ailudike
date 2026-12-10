@@ -80,7 +80,7 @@ public class GrapplingHookItem extends Item {
                 && blockHit.getLocation().distanceTo(eye) < bestDist;
 
         if (target != null && !blocked) {
-            pullToPlayer(target, player);
+            com.example.combatplus.event.GrappleManager.hook(target, player);
             player.displayClientMessage(
                     Component.translatable("msg.combatplus.hook_hit")
                             .withStyle(ChatFormatting.GREEN), true);
@@ -95,21 +95,4 @@ public class GrapplingHookItem extends Item {
         return InteractionResultHolder.success(stack);
     }
 
-    /** 把目标拉向发射者身前，力度随距离增强 */
-    private static void pullToPlayer(Entity target, Player player) {
-        Vec3 from = target.position().add(0, target.getBbHeight() * 0.5, 0);
-        Vec3 to = player.position().add(0, player.getEyeHeight() * 0.8, 0);
-        Vec3 dir = to.subtract(from);
-        double dist = dir.length();
-        if (dist < 0.2D) {
-            return;
-        }
-        double strength = Math.min(2.2D, 0.6D + dist * 0.06D);
-        Vec3 pull = dir.normalize().scale(strength);
-        target.setDeltaMovement(pull.x, Math.max(0.32D, pull.y + 0.25D), pull.z);
-        target.hurtMarked = true;
-        if (target instanceof LivingEntity living) {
-            living.hurtMarked = true;
-        }
-    }
 }
