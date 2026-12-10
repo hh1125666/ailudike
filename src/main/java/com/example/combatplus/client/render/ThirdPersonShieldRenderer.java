@@ -71,7 +71,7 @@ public class ThirdPersonShieldRenderer {
         int light = event.getPackedLight();
 
         float ease = com.example.combatplus.client.ShieldAnimState.ease();
-        if (ease <= 0.01f) {
+        if (ease <= 0.001f) {
             return;   // 完全折叠就不画
         }
 
