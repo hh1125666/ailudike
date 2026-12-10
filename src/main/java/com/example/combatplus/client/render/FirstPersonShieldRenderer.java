@@ -58,7 +58,7 @@ public class FirstPersonShieldRenderer {
         boolean sprinting = player.isSprinting();
 
         // 平滑过渡：架设 1，收起 0
-        float target = ClientShieldState.deployed ? 1f : 0f;
+        float target = 1f;   // 主手是盾就完全展开，不等同步
         animProgress += (target - animProgress) * 0.28f;
         if (animProgress < 0.01f) {
             animProgress = 0f;
