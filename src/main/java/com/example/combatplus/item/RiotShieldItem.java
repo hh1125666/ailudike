@@ -191,11 +191,7 @@ public class RiotShieldItem extends Item {
         player.setDeltaMovement(look.x, player.getDeltaMovement().y * 0.2D + 0.12D, look.z);
         player.hurtMarked = true;
 
-        {
-            ShieldUtil.hitInFront(player, 60.0D, 3.0F, 0.9D);
-        } else {
-            ShieldUtil.hitInFront(player, 60.0D, 3.0F, 0.0D);
-        }
+        ShieldUtil.hitInFront(player, 60.0D, 3.0F, 0.9D);
 
         player.displayClientMessage(
                 Component.translatable("msg.combatplus.shield_bash").withStyle(ChatFormatting.YELLOW), true);
