@@ -88,8 +88,25 @@ public class GrapplingHookItem extends Item {
                     Component.translatable("msg.combatplus.hook_return")
                             .withStyle(ChatFormatting.GRAY), true);
         }
+        // 广播绳子给附近玩家
+        broadcastLine(player, eye.add(look.scale(0.4D)), end);
+
         player.swing(hand, true);
         return true;
+    }
+
+    private static void broadcastLine(Player player, Vec3 from, Vec3 to) {
+        if (!(player.level() instanceof net.minecraft.server.level.ServerLevel sl)) {
+            return;
+        }
+        var payload = new com.example.combatplus.net.HookLinePayload(
+                from.x, from.y, from.z, to.x, to.y, to.z, 20);
+        for (var p : sl.players()) {
+            if (p.distanceToSqr(player) < 64 * 64) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
+                        (net.minecraft.server.level.ServerPlayer) p, payload);
+            }
+        }
     }
 
     @Override
