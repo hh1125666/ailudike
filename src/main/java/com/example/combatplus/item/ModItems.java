@@ -14,6 +14,11 @@ public class ModItems {
             RepairKitItem::new,
             new Item.Properties().stacksTo(16));
 
+    public static final DeferredItem<Item> GRAPPLING_HOOK = REGISTER.registerItem(
+            "grappling_hook",
+            GrapplingHookItem::new,
+            new Item.Properties().stacksTo(1).durability(400));
+
     public static final DeferredItem<Item> TACTICAL_SHIELD = REGISTER.registerItem(
             "tactical_shield",
             RiotShieldItem::new,
