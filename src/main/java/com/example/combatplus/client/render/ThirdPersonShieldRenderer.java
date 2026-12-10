@@ -99,7 +99,26 @@ public class ThirdPersonShieldRenderer {
         float push = ClientShieldState.punchAnim * 0.22f;
         // 站立：身前；跑步：转到身体右侧、盾面朝右、贴住身体
         float backOff = 0f;   // 直接在身前展开
-        pose.translate(0.55f * side, 0.0, -0.62f + 0.52f * side + backOff - push);
+
+        // ---- 走路/跑步摇晃：吃原版行走相位，和腿同步 ----
+        float partial = event.getPartialTick();
+        float walkPos = player.walkAnimation.position(partial);
+        float walkSpeed = Math.min(1f, player.walkAnimation.speed(partial));
+        float phase = walkPos * (float) Math.PI * 2f;
+        boolean running = player.isSprinting();
+        float amp = (running ? 0.026f : 0.010f) * walkSpeed;
+        float bobY = (float) Math.cos(phase) * amp;
+        float bobX = (float) Math.sin(phase * 0.5f) * amp * 0.5f;
+        float rollDeg = (float) Math.sin(phase * 0.5f) * (running ? 2.6f : 1.1f) * walkSpeed;
+        float pitchDeg = (float) Math.cos(phase) * (running ? 1.8f : 0.7f) * walkSpeed;
+
+        pose.translate(0.55f * side + bobX, bobY, -0.62f + 0.52f * side + backOff - push);
+        if (pitchDeg != 0f) {
+            pose.mulPose(Axis.XP.rotationDegrees(pitchDeg));
+        }
+        if (rollDeg != 0f) {
+            pose.mulPose(Axis.ZP.rotationDegrees(rollDeg));
+        }
         if (side > 0f) {
             pose.mulPose(Axis.YP.rotationDegrees(-90f * side));   // 整体转 90°
         }
