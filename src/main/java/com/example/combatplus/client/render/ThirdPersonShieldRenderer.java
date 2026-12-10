@@ -98,7 +98,8 @@ public class ThirdPersonShieldRenderer {
         }
         float push = ClientShieldState.punchAnim * 0.22f;
         // 站立：身前；跑步：转到身体右侧、盾面朝右、贴住身体
-        pose.translate(0.55f * side, 0.0, -0.62f + 0.52f * side - push);
+        float backOff = (1f - ease) * 0.85f;   // 收盾时向后撤 0.85 格
+        pose.translate(0.55f * side, 0.0, -0.62f + 0.52f * side + backOff - push);
         if (side > 0f) {
             pose.mulPose(Axis.YP.rotationDegrees(-90f * side));   // 整体转 90°
         }
