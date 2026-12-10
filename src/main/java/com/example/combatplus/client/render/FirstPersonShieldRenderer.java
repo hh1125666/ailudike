@@ -136,6 +136,7 @@ public class FirstPersonShieldRenderer {
         ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f);
         ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
         ShieldMesh.drawGrille(vc, m, light, ov);
+        ShieldMesh.drawDetails(vc, m, light, ov, 0.16f, 0.26f, 0.55f);
 
         // 最后画半透明玻璃，避免中途切换 RenderType 打乱 BufferBuilder
         VertexConsumer glass = buffer.getBuffer(RenderType.entityTranslucent(TEX));
