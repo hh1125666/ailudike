@@ -112,8 +112,8 @@ public class FirstPersonShieldRenderer {
             ClientShieldState.punchAnim = 0f;
         }
         float push = ClientShieldState.punchAnim * 0.20f;
-        float baseY = -0.52f - (1f - ease) * 0.70f;   // 下移让窗口对准视平线
-        float baseZ = -0.78f + (1f - ease) * 0.28f;  // 0.78 格，不贴脸
+        float baseY = -0.42f - (1f - ease) * 0.70f;   // 下移让窗口对准视平线
+        float baseZ = -0.95f + (1f - ease) * 0.30f;  // 0.95 格，边缘畸变小
 
         pose.translate(baseX + bobX, baseY + bobY, baseZ - push);
         if (side > 0f) {
@@ -124,7 +124,7 @@ public class FirstPersonShieldRenderer {
             pose.mulPose(Axis.ZP.rotationDegrees(rollDeg));
         }
 
-        float sc = 0.130f * (0.55f + 0.45f * ease);
+        float sc = 0.105f * (0.55f + 0.45f * ease);
         pose.scale(sc, sc, sc);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(TEX));
