@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /** 服务端 → 客户端：体力、观察窗血量、架设状态 */
-public record ShieldSyncPayload(int stamina, int windowHp, boolean deployed, boolean windowBroken)
+public record ShieldSyncPayload(int stamina, int windowHp, boolean deployed, boolean windowBroken, int cooldown)
         implements CustomPacketPayload {
 
     public static final Type<ShieldSyncPayload> TYPE =
@@ -20,6 +20,7 @@ public record ShieldSyncPayload(int stamina, int windowHp, boolean deployed, boo
                     ByteBufCodecs.VAR_INT, ShieldSyncPayload::windowHp,
                     ByteBufCodecs.BOOL, ShieldSyncPayload::deployed,
                     ByteBufCodecs.BOOL, ShieldSyncPayload::windowBroken,
+                    ByteBufCodecs.VAR_INT, ShieldSyncPayload::cooldown,
                     ShieldSyncPayload::new);
 
     @Override
