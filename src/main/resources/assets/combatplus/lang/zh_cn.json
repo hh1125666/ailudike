@@ -26,5 +26,7 @@
   "msg.combatplus.no_shield_to_repair": "背包里没有需要修的盾牌",
   "item.combatplus.grappling_hook": "多功能钩爪枪",
   "msg.combatplus.hook_hit": "钩爪命中，目标被拉近",
-  "msg.combatplus.hook_return": "钩爪回收"
+  "msg.combatplus.hook_return": "钩爪回收",
+  "key.combatplus.hook": "发射钩爪",
+  "key.categories.combatplus": "Combat Plus"
 }
