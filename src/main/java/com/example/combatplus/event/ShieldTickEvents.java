@@ -35,7 +35,6 @@ public class ShieldTickEvents {
         ShieldData data = ShieldData.get(player);
 
         tickCooldownAndLock(player, data);
-        tickBlastSuit(player, data);
         tickStamina(player, data);
         tickJumpLimit(player, data);
         tickDash(player, data);
@@ -80,22 +79,6 @@ public class ShieldTickEvents {
         }
     }
 
-    private static void tickBlastSuit(Player player, ShieldData data) {
-        if (!data.blastSuit) {
-            return;
-        }
-        if (--data.blastSuitTicks > 0) {
-            return;
-        }
-        data.blastSuit = false;
-        data.fatigue = true;
-        // 疲劳不卸盾：盾还在手上，只是不能冲刺、不回体力、无击退
-        player.removeEffect(ModEffects.BLAST_SUIT);
-        player.addEffect(new MobEffectInstance(ModEffects.FATIGUE, 20 * 60, 0, false, false, true));
-        player.displayClientMessage(
-                Component.translatable("msg.combatplus.fatigue_on").withStyle(ChatFormatting.DARK_RED), true);
-    }
-
     private static void tickStamina(Player player, ShieldData data) {
         boolean actedRecently = player.tickCount - data.lastActionTick < ShieldData.STAMINA_REGEN_DELAY;
 
@@ -106,7 +89,7 @@ public class ShieldTickEvents {
             }
             return;
         }
-        if (!actedRecently && !data.fatigue && data.stamina < ShieldData.MAX_STAMINA) {
+        if (!actedRecently && data.stamina < ShieldData.MAX_STAMINA) {
             if (player.tickCount % 20 == 0) {
                 data.stamina = Math.min(ShieldData.MAX_STAMINA, data.stamina + ShieldData.STAMINA_REGEN_PER_SEC);
             }
@@ -125,7 +108,7 @@ public class ShieldTickEvents {
         player.setDeltaMovement(dir.x * 0.52D, player.getDeltaMovement().y, dir.z * 0.52D);
         player.hurtMarked = true;
 
-        int hits = ShieldUtil.hitInFront(player, 70.0D, 6.0F, data.fatigue ? 0.0D : 1.2D, data.dashHit);
+        int hits = ShieldUtil.hitInFront(player, 70.0D, 6.0F, 1.2D, data.dashHit);
         if (hits > 0) {
             data.dashTicks = 0;   // 撞上了就停
             player.displayClientMessage(
