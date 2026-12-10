@@ -10,11 +10,11 @@ import org.joml.Matrix4f;
 public final class ShieldMesh {
 
     public static final float HALF_W = 6.3f;
-    public static final float TOP = 6.6f;
-    public static final float BOTTOM = -6.6f;
+    public static final float TOP = 5.2f;
+    public static final float BOTTOM = -5.2f;
     public static final float RADIUS = 9.0f;
     public static final float HALF_ANGLE = 45f;   // 总张开 90°
-    public static final float THICK = 0.85f;
+    public static final float THICK = 0.42f;
     public static final int SEGS = 13;
 
     private ShieldMesh() {}
@@ -44,7 +44,7 @@ public final class ShieldMesh {
     /** 主体弧面，但观察窗区域挖空（第一人称用，能看到外面） */
     public static void drawBodyWithHole(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                         float r, float g, float b) {
-        drawBodyWithHole(vc, m, light, overlay, r, g, b, 4.8f, 5.0f, -1.4f);
+        drawBodyWithHole(vc, m, light, overlay, r, g, b, 4.8f, 5.2f, 2.6f);
     }
 
     /** 可指定窗口尺寸：第三人称用更小的窗，只露出头部 */
@@ -199,8 +199,8 @@ public final class ShieldMesh {
                                    float r, float g, float b) {
         // 中央竖向脊线（略凸出）
         for (int i = 0; i < 3; i++) {
-            float y0 = -6.0f + i * 4.2f;
-            float y1 = y0 + 3.6f;
+            float y0 = -4.8f + i * 3.4f;
+            float y1 = y0 + 2.9f;
             quad(vc, m, light, overlay, r * 1.5f, g * 1.5f, b * 1.5f,
                     -0.28f, y1, -THICK - 0.22f, 0.28f, y1, -THICK - 0.22f,
                     0.28f, y0, -THICK - 0.22f, -0.28f, y0, -THICK - 0.22f);
@@ -225,7 +225,7 @@ public final class ShieldMesh {
         // 四角铆钉
         for (int sx = -1; sx <= 1; sx += 2) {
             for (int sy = 0; sy < 2; sy++) {
-                float yy = sy == 0 ? TOP - 1.1f : BOTTOM + 1.1f;
+                float yy = sy == 0 ? TOP - 0.9f : BOTTOM + 0.9f;
                 float ang = (float) Math.toRadians(HALF_ANGLE * 0.55f * sx);
                 float x = RADIUS * (float) Math.sin(ang);
                 float z = RADIUS * (float) (1 - Math.cos(ang)) - THICK - 0.10f;
@@ -239,7 +239,7 @@ public final class ShieldMesh {
     /** 顶部两肩：同样带弧度和厚度 */
     public static void drawShoulders(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                      float r, float g, float b) {
-        float y0 = TOP - 0.1f, y1 = TOP + 2.4f;
+        float y0 = 2.6f, y1 = TOP;   // 与观察窗同高，分列左右
         for(int i = 0; i < SEGS; i++){
             float t0 = (float) i / SEGS * 2 - 1;
             float t1 = (float) (i + 1) / SEGS * 2 - 1;
