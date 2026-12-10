@@ -44,18 +44,26 @@ public final class ShieldMesh {
     /** 主体弧面，但观察窗区域挖空（第一人称用，能看到外面） */
     public static void drawBodyWithHole(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                         float r, float g, float b) {
-        drawBodyWithHole(vc, m, light, overlay, r, g, b, 4.6f, 6.6f, 3.0f);
+        drawBodyWithHole(vc, m, light, overlay, r, g, b, 4.6f, 6.6f, 3.0f, HALF_ANGLE);
     }
 
-    /** 可指定窗口尺寸：第三人称用更小的窗，只露出头部 */
+    /** 可指定窗口尺寸 */
     public static void drawBodyWithHole(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                         float r, float g, float b,
                                         float holeW, float holeTop, float holeBottom) {
+        drawBodyWithHole(vc, m, light, overlay, r, g, b, holeW, holeTop, holeBottom, HALF_ANGLE);
+    }
+
+    /** 带张开角度：控制折叠 ↔ 展开 */
+    public static void drawBodyWithHole(VertexConsumer vc, Matrix4f m, int light, int overlay,
+                                        float r, float g, float b,
+                                        float holeW, float holeTop, float holeBottom,
+                                        float halfAngleDeg) {
         for (int i = 0; i < SEGS; i++) {
             float t0 = (float) i / SEGS * 2 - 1;
             float t1 = (float) (i + 1) / SEGS * 2 - 1;
-            float a0 = (float) Math.toRadians(HALF_ANGLE * t0);
-            float a1 = (float) Math.toRadians(HALF_ANGLE * t1);
+            float a0 = (float) Math.toRadians(halfAngleDeg * t0);
+            float a1 = (float) Math.toRadians(halfAngleDeg * t1);
             float x0 = RADIUS * (float) Math.sin(a0);
             float z0 = RADIUS * (float) (1 - Math.cos(a0));
             float x1 = RADIUS * (float) Math.sin(a1);
