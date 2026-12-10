@@ -68,7 +68,11 @@ public class ShieldCombatEvents {
                 return;
             }
             // 2b. 正面扇形免疫
-            if (source.getDirectEntity() != null && ShieldUtil.inFrontSector(player, source.getDirectEntity(), 90.0D)) {
+            boolean sideGuard = player.isSprinting();   // 跑步侧盾：只护右侧
+            boolean guarded = source.getDirectEntity() != null && (sideGuard
+                    ? ShieldUtil.inRightSector(player, source.getDirectEntity(), 100.0D)
+                    : ShieldUtil.inFrontSector(player, source.getDirectEntity(), 90.0D));
+            if (guarded) {
                 event.setCanceled(true);
                 return;
             }
