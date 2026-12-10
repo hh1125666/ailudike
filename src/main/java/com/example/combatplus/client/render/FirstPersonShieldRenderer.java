@@ -141,7 +141,7 @@ public class FirstPersonShieldRenderer {
         // 最后画半透明玻璃，避免中途切换 RenderType 打乱 BufferBuilder
         VertexConsumer glass = buffer.getBuffer(RenderType.entityTranslucent(TEX));
         float hpRatio = Math.max(0f, Math.min(1f, ClientShieldState.windowHp / 150f));
-        ShieldMesh.drawGlass(glass, m, light, ov, 4.8f, 2.6f, 5.2f, hpRatio);
+        ShieldMesh.drawGlass(glass, m, light, ov, 4.6f, 0.5f, 3.1f, hpRatio);
 
         pose.popPose();
     }
