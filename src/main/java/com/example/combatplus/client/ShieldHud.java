@@ -15,8 +15,23 @@ public class ShieldHud {
     private static final int BAR_WIDTH = 120;
     private static final int BAR_HEIGHT = 6;
 
+    /** 被钩爪命中：屏幕上方红字 */
+    private static void renderHookedWarning(GuiGraphics graphics, Minecraft mc) {
+        if (mc.player == null || !mc.player.hasEffect(
+                com.example.combatplus.effect.ModEffects.HOOKED)) {
+            return;
+        }
+        var font = mc.font;
+        var text = net.minecraft.network.chat.Component.translatable("msg.combatplus.hooked");
+        int w = font.width(text);
+        int x = (graphics.guiWidth() - w) / 2;
+        int y = graphics.guiHeight() / 4;
+        graphics.drawString(font, text, x, y, 0xFF2222, true);
+    }
+
     public static void render(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
+        renderHookedWarning(graphics, mc);
         if (mc.player == null || mc.options.hideGui || !ClientShieldState.deployed) {
             return;
         }
