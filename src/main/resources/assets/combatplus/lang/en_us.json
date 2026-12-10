@@ -20,5 +20,8 @@
   "msg.combatplus.shield_bash": "Shield bash",
   "msg.combatplus.combo": "%s reached %s kill combo!",
   "msg.combatplus.dash_cd": "Dash cooldown: %ss",
-  "msg.combatplus.cannot_move": "Cannot move shield while deployed"
+  "msg.combatplus.cannot_move": "Cannot move shield while deployed",
+  "item.combatplus.repair_kit": "Shield Repair Kit",
+  "msg.combatplus.repaired": "Viewport repaired",
+  "msg.combatplus.no_shield_to_repair": "No damaged shield in inventory"
 }
