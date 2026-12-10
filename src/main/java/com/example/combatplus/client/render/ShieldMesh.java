@@ -44,7 +44,7 @@ public final class ShieldMesh {
     /** 主体弧面，但观察窗区域挖空（第一人称用，能看到外面） */
     public static void drawBodyWithHole(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                         float r, float g, float b) {
-        drawBodyWithHole(vc, m, light, overlay, r, g, b, 4.8f, 5.2f, 2.6f);
+        drawBodyWithHole(vc, m, light, overlay, r, g, b, 4.6f, 3.1f, 0.5f);
     }
 
     /** 可指定窗口尺寸：第三人称用更小的窗，只露出头部 */
@@ -239,7 +239,7 @@ public final class ShieldMesh {
     /** 顶部两肩：同样带弧度和厚度 */
     public static void drawShoulders(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                      float r, float g, float b) {
-        float y0 = 2.6f, y1 = TOP;   // 与观察窗同高，分列左右
+        float y0 = 0.5f, y1 = 3.1f;   // 与观察窗同高，分列左右
         for(int i = 0; i < SEGS; i++){
             float t0 = (float) i / SEGS * 2 - 1;
             float t1 = (float) (i + 1) / SEGS * 2 - 1;
@@ -250,8 +250,8 @@ public final class ShieldMesh {
             float z0 = RADIUS * (float) (1 - Math.cos(a0));
             float z1 = RADIUS * (float) (1 - Math.cos(a1));
             // 只画两肩（中间凹口跳空）
-            boolean left  = x1 <= -1.6f;
-            boolean right = x0 >= 1.6f;
+            boolean left  = x1 <= -1.6f && x0 >= -4.4f;
+            boolean right = x0 >= 1.6f && x1 <= 4.4f;
             if(!left && !right) continue;
             seg(vc, m, light, overlay, r, g, b, x0, y0, x1, y1, z0, z1);
         }
