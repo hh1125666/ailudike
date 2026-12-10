@@ -16,15 +16,20 @@ public record HookLinePayload(double x1, double y1, double z1,
             new Type<>(ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "hook_line"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, HookLinePayload> STREAM_CODEC =
-            StreamCodec.composite(
-                    ByteBufCodecs.DOUBLE, HookLinePayload::x1,
-                    ByteBufCodecs.DOUBLE, HookLinePayload::y1,
-                    ByteBufCodecs.DOUBLE, HookLinePayload::z1,
-                    ByteBufCodecs.DOUBLE, HookLinePayload::x2,
-                    ByteBufCodecs.DOUBLE, HookLinePayload::y2,
-                    ByteBufCodecs.DOUBLE, HookLinePayload::z2,
-                    ByteBufCodecs.VAR_INT, HookLinePayload::ticks,
-                    HookLinePayload::new);
+            StreamCodec.of(
+                    (buf, p) -> {
+                        buf.writeDouble(p.x1());
+                        buf.writeDouble(p.y1());
+                        buf.writeDouble(p.z1());
+                        buf.writeDouble(p.x2());
+                        buf.writeDouble(p.y2());
+                        buf.writeDouble(p.z2());
+                        buf.writeVarInt(p.ticks());
+                    },
+                    buf -> new HookLinePayload(
+                            buf.readDouble(), buf.readDouble(), buf.readDouble(),
+                            buf.readDouble(), buf.readDouble(), buf.readDouble(),
+                            buf.readVarInt()));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
