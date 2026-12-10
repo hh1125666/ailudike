@@ -23,6 +23,9 @@ public final class ShieldAnimState {
     public static void tick(boolean holding, boolean deployed) {
         if (holding && !wasHolding) {
             speed = 0.05f;          // 切回盾：1 秒展开
+            if (progress < 0.06f) {
+                progress = 0.06f;   // 跳过完全折叠的瞬间，避免露出原版方块模型
+            }
         } else if (!holding && wasHolding) {
             speed = 0.05f;          // 切走：1 秒折叠
         } else if (deployed && !wasDeployed) {
