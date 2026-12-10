@@ -10,8 +10,8 @@ import org.joml.Matrix4f;
 public final class ShieldMesh {
 
     public static final float HALF_W = 6.3f;
-    public static final float TOP = 5.2f;
-    public static final float BOTTOM = -5.2f;
+    public static final float TOP = 6.6f;
+    public static final float BOTTOM = -6.6f;
     public static final float RADIUS = 9.0f;
     public static final float HALF_ANGLE = 45f;   // 总张开 90°
     public static final float THICK = 0.42f;
@@ -44,7 +44,7 @@ public final class ShieldMesh {
     /** 主体弧面，但观察窗区域挖空（第一人称用，能看到外面） */
     public static void drawBodyWithHole(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                         float r, float g, float b) {
-        drawBodyWithHole(vc, m, light, overlay, r, g, b, 4.6f, 3.1f, 0.5f);
+        drawBodyWithHole(vc, m, light, overlay, r, g, b, 4.6f, 4.6f, -1.6f);
     }
 
     /** 可指定窗口尺寸：第三人称用更小的窗，只露出头部 */
@@ -199,8 +199,8 @@ public final class ShieldMesh {
                                    float r, float g, float b) {
         // 中央竖向脊线（略凸出）
         for (int i = 0; i < 3; i++) {
-            float y0 = -4.8f + i * 3.4f;
-            float y1 = y0 + 2.9f;
+            float y0 = -6.0f + i * 4.2f;
+            float y1 = y0 + 3.6f;
             quad(vc, m, light, overlay, r * 1.5f, g * 1.5f, b * 1.5f,
                     -0.28f, y1, -THICK - 0.22f, 0.28f, y1, -THICK - 0.22f,
                     0.28f, y0, -THICK - 0.22f, -0.28f, y0, -THICK - 0.22f);
@@ -239,7 +239,7 @@ public final class ShieldMesh {
     /** 顶部两肩：同样带弧度和厚度 */
     public static void drawShoulders(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                      float r, float g, float b) {
-        float y0 = 0.5f, y1 = 3.1f;   // 与观察窗同高，分列左右
+        float y0 = -1.6f, y1 = 4.6f;   // 与观察窗同高，分列左右
         for(int i = 0; i < SEGS; i++){
             float t0 = (float) i / SEGS * 2 - 1;
             float t1 = (float) (i + 1) / SEGS * 2 - 1;
