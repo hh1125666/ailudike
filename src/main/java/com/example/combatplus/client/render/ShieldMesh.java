@@ -14,7 +14,7 @@ public final class ShieldMesh {
     public static final float BOTTOM = -6.6f;
     public static final float RADIUS = 9.0f;
     public static final float HALF_ANGLE = 45f;   // 总张开 90°
-    public static final float THICK = 1.30f;
+    public static final float THICK = 0.85f;
     public static final int SEGS = 13;
 
     private ShieldMesh() {}
@@ -192,6 +192,48 @@ public final class ShieldMesh {
         float w = 4.8f, y1 = -1.4f, y2 = 5.0f, z = -THICK - 0.05f;
         quad(vc, m, light, overlay, 30, 60, 90,
                 -w, y2, z, w, y2, z, w, y1, z, -w, y1, z);
+    }
+
+    /** 细节：中央脊线 + 两侧边缘高光 + 铆钉，增强立体感 */
+    public static void drawDetails(VertexConsumer vc, Matrix4f m, int light, int overlay,
+                                   float r, float g, float b) {
+        // 中央竖向脊线（略凸出）
+        for (int i = 0; i < 3; i++) {
+            float y0 = -6.0f + i * 4.2f;
+            float y1 = y0 + 3.6f;
+            quad(vc, m, light, overlay, r * 1.5f, g * 1.5f, b * 1.5f,
+                    -0.28f, y1, -THICK - 0.22f, 0.28f, y1, -THICK - 0.22f,
+                    0.28f, y0, -THICK - 0.22f, -0.28f, y0, -THICK - 0.22f);
+            quad(vc, m, light, overlay, r * 0.8f, g * 0.8f, b * 0.8f,
+                    -0.28f, y1, -THICK - 0.22f, -0.28f, y1, -THICK,
+                    -0.28f, y0, -THICK, -0.28f, y0, -THICK - 0.22f);
+            quad(vc, m, light, overlay, r * 0.8f, g * 0.8f, b * 0.8f,
+                    0.28f, y1, -THICK - 0.22f, 0.28f, y1, -THICK,
+                    0.28f, y0, -THICK, 0.28f, y0, -THICK - 0.22f);
+        }
+
+        // 左右边缘高光条
+        for (int sgn = -1; sgn <= 1; sgn += 2) {
+            float ang = (float) Math.toRadians(HALF_ANGLE * 0.92f * sgn);
+            float x = RADIUS * (float) Math.sin(ang);
+            float z = RADIUS * (float) (1 - Math.cos(ang)) - THICK - 0.03f;
+            quad(vc, m, light, overlay, r * 1.35f, g * 1.35f, b * 1.35f,
+                    x - 0.22f, TOP - 0.3f, z, x + 0.22f, TOP - 0.3f, z,
+                    x + 0.22f, BOTTOM + 0.3f, z, x - 0.22f, BOTTOM + 0.3f, z);
+        }
+
+        // 四角铆钉
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sy = 0; sy < 2; sy++) {
+                float yy = sy == 0 ? TOP - 1.1f : BOTTOM + 1.1f;
+                float ang = (float) Math.toRadians(HALF_ANGLE * 0.55f * sx);
+                float x = RADIUS * (float) Math.sin(ang);
+                float z = RADIUS * (float) (1 - Math.cos(ang)) - THICK - 0.10f;
+                quad(vc, m, light, overlay, r * 1.7f, g * 1.7f, b * 1.7f,
+                        x - 0.30f, yy + 0.30f, z, x + 0.30f, yy + 0.30f, z,
+                        x + 0.30f, yy - 0.30f, z, x - 0.30f, yy - 0.30f, z);
+            }
+        }
     }
 
     /** 顶部两肩：同样带弧度和厚度 */
