@@ -35,6 +35,8 @@ public class CombatPlus {
                     .icon(() -> new ItemStack(ModItems.TACTICAL_SHIELD.get()))
                     .displayItems((params, output) -> {
                         output.accept(ModItems.TACTICAL_SHIELD.get());
+                        output.accept(ModItems.REPAIR_KIT.get());
+                        output.accept(ModItems.GRAPPLING_HOOK.get());
                     })
                     .build());
 
