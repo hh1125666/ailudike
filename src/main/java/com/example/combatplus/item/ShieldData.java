@@ -17,7 +17,8 @@ public class ShieldData {
 
     public static final int COOLDOWN_TICKS = 60 * 20;       // 60 秒冷却
     public static final int SWITCH_LOCK_TICKS = 10;         // 0.5 秒前后摇
-    public static final int BLAST_SUIT_TICKS = 3 * 60 * 20; // 3 分钟
+    /** 防爆套装：持盾期间无限，卸盾即失效 */
+    public static final int BLAST_SUIT_TICKS = Integer.MAX_VALUE;
     public static final int STAMINA_REGEN_DELAY = 20;       // 停手 1 秒后恢复
     public static final int STAMINA_REGEN_PER_SEC = 10;
     /** 右键冲刺冷却：2 秒 */
@@ -31,7 +32,6 @@ public class ShieldData {
     public boolean deployed;        // 架设中
     public boolean switchLock;      // 切枪前后摇
     public boolean blastSuit;       // 防爆套装生效
-    public boolean fatigue;         // 疲劳
 
     public int windowHp = WINDOW_MAX_HP;
     public int stamina = MAX_STAMINA;
@@ -65,7 +65,6 @@ public class ShieldData {
         deployed = false;
         switchLock = false;
         blastSuit = false;
-        fatigue = false;
         windowHp = WINDOW_MAX_HP;
         stamina = MAX_STAMINA;
         cooldown = 0;
