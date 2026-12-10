@@ -75,11 +75,24 @@ public final class GrappleManager {
                 continue;
             }
 
-            // 水平牵引，垂直速度清零 → 贴地滑行
+            // 水平牵引；前方有障碍就抬升翻越
             double nx = dx / dist * Math.min(STEP, dist - ARRIVE);
             double nz = dz / dist * Math.min(STEP, dist - ARRIVE);
-            target.setPos(tp.x + nx, tp.y, tp.z + nz);
-            target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
+
+            var ahead = target.getBoundingBox().move(nx, 0, nz);
+            if (target.level().noCollision(target, ahead)) {
+                target.setPos(tp.x + nx, tp.y, tp.z + nz);
+                target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
+            } else {
+                double lift = 0.62D;
+                var upAhead = target.getBoundingBox().move(nx, lift, nz);
+                if (target.level().noCollision(target, upAhead)) {
+                    target.setPos(tp.x + nx, tp.y + lift, tp.z + nz);
+                } else {
+                    target.setPos(tp.x, tp.y + lift * 0.8D, tp.z);
+                }
+                target.setDeltaMovement(0, 0.20D, 0);
+            }
             target.fallDistance = 0;
             target.hurtMarked = true;
         }
