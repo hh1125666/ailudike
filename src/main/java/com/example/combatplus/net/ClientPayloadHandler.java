@@ -18,6 +18,7 @@ public class ClientPayloadHandler {
             ClientShieldState.windowHp = payload.windowHp();
             ClientShieldState.deployed = payload.deployed();
             ClientShieldState.windowBroken = payload.windowBroken();
+            ClientShieldState.cooldown = payload.cooldown();
             ClientShieldState.lastUpdate = System.currentTimeMillis();
         });
     }
