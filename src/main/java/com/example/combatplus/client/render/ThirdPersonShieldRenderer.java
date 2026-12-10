@@ -113,14 +113,14 @@ public class ThirdPersonShieldRenderer {
         // 窗口缩小到只露头部（宽 ±1.3 单位，高 2.2~4.6）
         // 窗口只够露出头部
         ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f,
-                1.10f, 3.1f, 0.5f);
+                1.10f, 3.4f, 0.2f);
         ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
         ShieldMesh.drawGrille(vc, m, light, ov);
         ShieldMesh.drawDetails(vc, m, light, ov, 0.16f, 0.26f, 0.55f);
 
         VertexConsumer glass = buffer.getBuffer(RenderType.entityTranslucent(TEX));
         float hpRatio = Math.max(0f, Math.min(1f, ClientShieldState.windowHp / 150f));
-        ShieldMesh.drawGlass(glass, m, light, ov, 1.10f, 0.5f, 3.1f, hpRatio);
+        ShieldMesh.drawGlass(glass, m, light, ov, 1.10f, 0.2f, 3.4f, hpRatio);
 
         pose.popPose();
     }
