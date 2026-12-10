@@ -26,5 +26,7 @@
   "msg.combatplus.no_shield_to_repair": "No damaged shield in inventory",
   "item.combatplus.grappling_hook": "Multi Grapple Gun",
   "msg.combatplus.hook_hit": "Target hooked and pulled",
-  "msg.combatplus.hook_return": "Hook returned"
+  "msg.combatplus.hook_return": "Hook returned",
+  "key.combatplus.hook": "Fire Grapple",
+  "key.categories.combatplus": "Combat Plus"
 }
