@@ -66,7 +66,13 @@ public class RiotShieldItem extends Item {
             return;
         }
         if (action == 0) {
-            if (data.deployed || data.cooldown > 0) {
+            if (data.deployed) {
+                return;
+            }
+            if (data.cooldown > 0) {
+                int sec = (data.cooldown + 19) / 20;
+                player.displayClientMessage(
+                        Component.translatable("msg.combatplus.cooldown", sec).withStyle(ChatFormatting.RED), true);
                 return;
             }
             data.deployed = true;
