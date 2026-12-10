@@ -14,28 +14,28 @@ public class StunEvents {
 
     @SubscribeEvent
     public static void onAttack(AttackEntityEvent event) {
-        if (event.getEntity() instanceof Player p && p.hasEffect(ModEffects.STUN)) {
+        if (event.getEntity() instanceof Player p && (p.hasEffect(ModEffects.STUN) || p.hasEffect(ModEffects.HOOKED))) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (event.getEntity() instanceof Player p && p.hasEffect(ModEffects.STUN)) {
+        if (event.getEntity() instanceof Player p && (p.hasEffect(ModEffects.STUN) || p.hasEffect(ModEffects.HOOKED))) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getEntity() instanceof Player p && p.hasEffect(ModEffects.STUN)) {
+        if (event.getEntity() instanceof Player p && (p.hasEffect(ModEffects.STUN) || p.hasEffect(ModEffects.HOOKED))) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-        if (event.getEntity() instanceof Player p && p.hasEffect(ModEffects.STUN)) {
+        if (event.getEntity() instanceof Player p && (p.hasEffect(ModEffects.STUN) || p.hasEffect(ModEffects.HOOKED))) {
             event.setCanceled(true);
         }
     }
