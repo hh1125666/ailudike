@@ -47,21 +47,21 @@ public final class GrappleManager {
             UUID targetId = e.getKey();
             UUID ownerId = e.getValue();
 
+            Entity target = findEntity(event, targetId);
             int left = TIMEOUT.getOrDefault(targetId, 0) - 1;
             if (left <= 0) {
-                release(targetId);
+                release(targetId, target);
                 continue;
             }
             TIMEOUT.put(targetId, left);
 
-            Entity target = findEntity(event, targetId);
             Player owner = findPlayer(event, ownerId);
             if (target == null || owner == null || !target.isAlive()) {
-                release(targetId);
+                release(targetId, target);
                 continue;
             }
             if (target.level() != owner.level()) {
-                release(targetId);
+                release(targetId, target);
                 continue;
             }
 
@@ -71,7 +71,7 @@ public final class GrappleManager {
             double dz = op.z - tp.z;
             double dist = Math.sqrt(dx * dx + dz * dz);
             if (dist <= ARRIVE) {
-                release(targetId);
+                release(targetId, target);
                 continue;
             }
 
@@ -110,6 +110,14 @@ public final class GrappleManager {
 
     private static Player findPlayer(ServerTickEvent event, UUID id) {
         return event.getServer().getPlayerList().getPlayer(id);
+    }
+
+    private static void release(UUID id, net.minecraft.world.entity.Entity target) {
+        if (target instanceof net.minecraft.world.entity.player.Player pl) {
+            pl.removeEffect(com.example.combatplus.effect.ModEffects.HOOKED);
+        }
+        HOOKED.remove(id);
+        TIMEOUT.remove(id);
     }
 
     private static void release(UUID id) {
