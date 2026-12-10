@@ -26,18 +26,30 @@ public class ShieldSlotLock {
             return;
         }
 
-        boolean animating = ShieldAnimState.progress > 0.01f && ShieldAnimState.progress < 0.99f;
         boolean holdingShield = player.getMainHandItem().getItem() == ModItems.TACTICAL_SHIELD.get();
+        // 动画推进放在这里，渲染器只读状态
+        ShieldAnimState.tick(holdingShield, com.example.combatplus.net.ClientShieldState.deployed);
 
-        if (animating && holdingShield) {
-            if (lockedSlot < 0) {
-                lockedSlot = player.getInventory().selected;
-            } else if (player.getInventory().selected != lockedSlot) {
-                // 动画没播完，把槽位弹回去
+        boolean animating = ShieldAnimState.progress > 0.01f && ShieldAnimState.progress < 0.99f;
+
+        int cur = player.getInventory().selected;
+        if (lockedSlot < 0) {
+            lockedSlot = cur;
+            return;
+        }
+        if (cur != lockedSlot) {
+            // 玩家想切走
+            if (ShieldAnimState.progress > 0.01f) {
+                // 盾还没收：拒绝切换，开始折叠动画
+                ShieldAnimState.requestFold();
                 player.getInventory().selected = lockedSlot;
+            } else {
+                // 已经收好了，放行
+                lockedSlot = cur;
             }
-        } else {
-            lockedSlot = -1;
+        }
+        if (!holdingShield) {
+            lockedSlot = cur;
         }
     }
 }
