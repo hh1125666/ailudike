@@ -28,5 +28,6 @@
   "msg.combatplus.hook_hit": "Target hooked and pulled",
   "msg.combatplus.hook_return": "Hook returned",
   "key.combatplus.hook": "Fire Grapple",
-  "key.categories.combatplus": "Combat Plus"
+  "key.categories.combatplus": "Combat Plus",
+  "msg.combatplus.hooked": "Hooked!"
 }
