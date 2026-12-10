@@ -20,5 +20,8 @@
   "msg.combatplus.shield_bash": "盾击",
   "msg.combatplus.combo": "%s 达成 %s 连杀！",
   "msg.combatplus.dash_cd": "冲刺冷却：%s 秒",
-  "msg.combatplus.cannot_move": "架设中无法移动盾牌"
+  "msg.combatplus.cannot_move": "架设中无法移动盾牌",
+  "item.combatplus.repair_kit": "护盾维修包",
+  "msg.combatplus.repaired": "观察窗已修复",
+  "msg.combatplus.no_shield_to_repair": "背包里没有需要修的盾牌"
 }
