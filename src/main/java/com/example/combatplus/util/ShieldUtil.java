@@ -28,6 +28,19 @@ public final class ShieldUtil {
         return cos >= Math.cos(half);
     }
 
+    /** 目标是否在玩家右侧扇形内（跑步侧盾时只有这一侧有防护） */
+    public static boolean inRightSector(Player player, Entity target, double angleDeg) {
+        Vec3 look = player.getLookAngle();
+        Vec3 right = new Vec3(-look.z, 0, look.x).normalize();   // 玩家右手方向
+        Vec3 to = target.position().add(0, target.getBbHeight() * 0.5, 0)
+                .subtract(player.position().add(0, player.getEyeHeight() * 0.5, 0));
+        if (to.lengthSqr() < 1.0E-6) {
+            return true;
+        }
+        double cos = right.dot(to.normalize());
+        return cos >= Math.cos(Math.toRadians(angleDeg * 0.5));
+    }
+
     /** 对前方扇形内的生物造成伤害并可击退，返回命中数量（hitSet 非空时跳过已命中目标） */
     public static int hitInFront(Player player, double angleDeg, float damage, double knockback,
                                  java.util.Set<java.util.UUID> hitSet) {
