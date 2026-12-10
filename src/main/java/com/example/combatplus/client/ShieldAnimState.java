@@ -14,6 +14,8 @@ public final class ShieldAnimState {
 
     public static boolean wasHolding = false;
     public static boolean wasDeployed = false;
+    /** 玩家想切走盾牌：先播完折叠再放行 */
+    public static boolean forceFold = false;
 
     private ShieldAnimState() {}
 
@@ -31,10 +33,20 @@ public final class ShieldAnimState {
         wasHolding = holding;
         wasDeployed = deployed;
 
-        boolean target = holding && deployed;
+        boolean target = holding && deployed && !forceFold;
+        if (forceFold && progress <= 0.01f) {
+            forceFold = false;   // 折叠播完，解除
+        }
         progress += (target ? speed : -speed);
         if (progress > 1f) progress = 1f;
         if (progress < 0f) progress = 0f;
+    }
+
+    /** 请求折叠（切物品栏时调用） */
+    public static void requestFold() {
+        if (progress > 0.01f) {
+            forceFold = true;
+        }
     }
 
     /** 平滑曲线 */
