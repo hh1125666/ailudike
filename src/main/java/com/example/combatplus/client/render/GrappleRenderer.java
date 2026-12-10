@@ -24,6 +24,11 @@ public final class GrappleRenderer {
     private static Vec3 end = null;
     private static int ticks = 0;
 
+    /** 别人的钩爪绳（可同时存在多根） */
+    private static final java.util.List<RemoteLine> REMOTE = new java.util.ArrayList<>();
+
+    private record RemoteLine(Vec3 from, Vec3 to, int ticks) {}
+
     private GrappleRenderer() {}
 
     /** 发射时调用（客户端本地预测，纯视觉） */
@@ -33,15 +38,23 @@ public final class GrappleRenderer {
         ticks = durationTicks;
     }
 
+    /** 收到别人的绳子 */
+    public static void showRemote(Vec3 from, Vec3 to, int durationTicks) {
+        REMOTE.add(new RemoteLine(from, to, durationTicks));
+    }
+
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (ticks <= 0 || start == null || end == null) {
+        boolean hasOwn = ticks > 0 && start != null && end != null;
+        if (!hasOwn && REMOTE.isEmpty()) {
             return;
         }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
             return;
         }
-        ticks--;
+        if (hasOwn) {
+            ticks--;
+        }
 
         Minecraft mc = Minecraft.getInstance();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
@@ -53,16 +66,32 @@ public final class GrappleRenderer {
 
         VertexConsumer lines = buffers.getBuffer(RenderType.lines());
         Matrix4f m = pose.last().pose();
-        // 绳子
-        line(lines, m, start, end);
-        // 末端钩子：一个十字
-        double s = 0.16D;
-        line(lines, m, end.add(-s, 0, 0), end.add(s, 0, 0));
-        line(lines, m, end.add(0, -s, 0), end.add(0, s, 0));
-        line(lines, m, end.add(0, 0, -s), end.add(0, 0, s));
+        if (hasOwn) {
+            line(lines, m, start, end);
+            cross(lines, m, end);
+        }
+        // 别人的绳子
+        for (int i = REMOTE.size() - 1; i >= 0; i--) {
+            RemoteLine rl = REMOTE.get(i);
+            line(lines, m, rl.from(), rl.to());
+            cross(lines, m, rl.to());
+            int left = rl.ticks() - 1;
+            if (left <= 0) {
+                REMOTE.remove(i);
+            } else {
+                REMOTE.set(i, new RemoteLine(rl.from(), rl.to(), left));
+            }
+        }
 
         pose.popPose();
         buffers.endBatch(RenderType.lines());
+    }
+
+    private static void cross(VertexConsumer vc, Matrix4f m, Vec3 at) {
+        double s = 0.16D;
+        line(vc, m, at.add(-s, 0, 0), at.add(s, 0, 0));
+        line(vc, m, at.add(0, -s, 0), at.add(0, s, 0));
+        line(vc, m, at.add(0, 0, -s), at.add(0, 0, s));
     }
 
     private static void line(VertexConsumer vc, Matrix4f m, Vec3 a, Vec3 b) {
