@@ -102,10 +102,10 @@ public class ThirdPersonShieldRenderer {
         if (side > 0f) {
             pose.mulPose(Axis.YP.rotationDegrees(-90f * side));   // 整体转 90°
         }
-        // 展开：宽度从中间张开，高度略增
-        float wScale = 0.10f + 0.90f * ease;
+        // 折叠态：角度小、矮；展开态：90° 弧面、满高
+        float halfAngle = 4f + 41f * ease;
         float hScale = 0.55f + 0.45f * ease;
-        pose.scale(-0.120f * wScale, 0.120f * hScale, 0.120f * ease);
+        pose.scale(-0.120f, 0.120f * hScale, 0.120f);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(TEX));
         Matrix4f m = pose.last().pose();
@@ -114,7 +114,7 @@ public class ThirdPersonShieldRenderer {
         // 窗口缩小到只露头部（宽 ±1.3 单位，高 2.2~4.6）
         // 窗口只够露出头部
         ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f,
-                1.10f, 6.6f, 3.0f);
+                1.10f, 6.6f, 3.0f, halfAngle);
         ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
         ShieldMesh.drawGrille(vc, m, light, ov);
         ShieldMesh.drawDetails(vc, m, light, ov, 0.16f, 0.26f, 0.55f);
