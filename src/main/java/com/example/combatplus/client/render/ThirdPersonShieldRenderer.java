@@ -66,7 +66,7 @@ public class ThirdPersonShieldRenderer {
         int light = event.getPackedLight();
 
         boolean isLocal = player == Minecraft.getInstance().player;
-        float ease = isLocal ? com.example.combatplus.client.ShieldAnimState.ease() : 1f;
+        float ease = 1f;   // 手持即视为完全展开，不等同步
         if (ease <= 0.001f) {
             return;   // 完全折叠就不画
         }
