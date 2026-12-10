@@ -54,7 +54,7 @@ public class ShieldTickEvents {
         if (player.tickCount % 5 == 0 && player instanceof net.minecraft.server.level.ServerPlayer sp) {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp,
                     new com.example.combatplus.net.ShieldSyncPayload(
-                            data.stamina, data.windowHp, data.deployed, data.windowBroken()));
+                            data.stamina, data.windowHp, data.deployed, data.windowBroken(), data.cooldown));
         }
     }
 
