@@ -43,6 +43,12 @@ public final class ShieldHoldState {
             mode = 0;
             return;
         }
+        // 冷却中不累计，也不显示进度条
+        if (!deployed && ClientShieldState.cooldown > 0) {
+            progress = 0;
+            mode = 0;
+            return;
+        }
 
         int wantMode;
         if (!deployed) {
