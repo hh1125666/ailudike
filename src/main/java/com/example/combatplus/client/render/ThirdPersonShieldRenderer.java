@@ -104,7 +104,10 @@ public class ThirdPersonShieldRenderer {
         if (side > 0f) {
             pose.mulPose(Axis.YP.rotationDegrees(-90f * side));   // 整体转 90°
         }
-        pose.scale(-0.120f * ease, 0.120f * ease, 0.120f * ease);   // X 取负：凹面贴身体
+        // 展开：宽度从中间张开，高度略增
+        float wScale = 0.10f + 0.90f * ease;
+        float hScale = 0.55f + 0.45f * ease;
+        pose.scale(-0.120f * wScale, 0.120f * hScale, 0.120f * ease);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(TEX));
         Matrix4f m = pose.last().pose();
