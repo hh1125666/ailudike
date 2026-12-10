@@ -36,6 +36,58 @@ public class GrapplingHookItem extends Item {
         super(properties);
     }
 
+    /** 供盾牌+副手钩爪的按键路径调用；返回是否成功发射 */
+    public static boolean fire(Level level, Player player, ItemStack stack, InteractionHand hand) {
+        if (player.getCooldowns().isOnCooldown(stack.getItem())) {
+            return false;
+        }
+        player.getCooldowns().addCooldown(stack.getItem(), COOLDOWN_TICKS);
+
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle().normalize();
+        Vec3 end = eye.add(look.scale(RANGE));
+
+        Entity target = null;
+        double bestDist = RANGE;
+        AABB box = new AABB(eye, end).inflate(LOCK_RADIUS + 1.0D);
+        List<Entity> candidates = level.getEntities(player, box,
+                e -> e != player && e.isAlive() && !e.isSpectator());
+
+        for (Entity e : candidates) {
+            Vec3 center = e.position().add(0, e.getBbHeight() * 0.5, 0);
+            Vec3 toE = center.subtract(eye);
+            double along = toE.dot(look);
+            if (along < 0.5D || along > RANGE) {
+                continue;
+            }
+            double perp = toE.subtract(look.scale(along)).length();
+            if (perp <= LOCK_RADIUS + e.getBbWidth() * 0.5 && along < bestDist) {
+                bestDist = along;
+                target = e;
+            }
+        }
+
+        BlockHitResult blockHit = level.clip(new ClipContext(
+                eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        boolean blocked = blockHit.getType() == HitResult.Type.BLOCK
+                && blockHit.getLocation().distanceTo(eye) < bestDist;
+
+        if (target != null && !blocked) {
+            // 命中伤害
+            target.hurt(player.damageSources().playerAttack(player), 3.0F);
+            com.example.combatplus.event.GrappleManager.hook(target, player);
+            player.displayClientMessage(
+                    Component.translatable("msg.combatplus.hook_hit")
+                            .withStyle(ChatFormatting.GREEN), true);
+        } else {
+            player.displayClientMessage(
+                    Component.translatable("msg.combatplus.hook_return")
+                            .withStyle(ChatFormatting.GRAY), true);
+        }
+        player.swing(hand, true);
+        return true;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
