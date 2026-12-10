@@ -113,7 +113,7 @@ public class FirstPersonShieldRenderer {
         }
         float push = ClientShieldState.punchAnim * 0.20f;
         float baseY = 0.07f - (1f - ease) * 0.80f;   // 收起时沉到屏幕下方
-        float baseZ = -0.90f + (1f - ease) * 0.30f;  // 0.9 格距离，有明显纵深
+        float baseZ = -0.78f + (1f - ease) * 0.28f;  // 0.78 格，不贴脸
 
         pose.translate(baseX + bobX, baseY + bobY, baseZ - push);
         if (side > 0f) {
@@ -124,7 +124,7 @@ public class FirstPersonShieldRenderer {
             pose.mulPose(Axis.ZP.rotationDegrees(rollDeg));
         }
 
-        float sc = 0.132f * (0.55f + 0.45f * ease);
+        float sc = 0.082f * (0.55f + 0.45f * ease);
         pose.scale(sc, sc, sc);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(TEX));
@@ -141,7 +141,7 @@ public class FirstPersonShieldRenderer {
         // 最后画半透明玻璃，避免中途切换 RenderType 打乱 BufferBuilder
         VertexConsumer glass = buffer.getBuffer(RenderType.entityTranslucent(TEX));
         float hpRatio = Math.max(0f, Math.min(1f, ClientShieldState.windowHp / 150f));
-        ShieldMesh.drawGlass(glass, m, light, ov, 4.6f, 0.5f, 3.1f, hpRatio);
+        ShieldMesh.drawGlass(glass, m, light, ov, 4.6f, -1.6f, 4.6f, hpRatio);
 
         pose.popPose();
     }
