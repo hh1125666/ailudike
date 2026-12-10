@@ -113,7 +113,7 @@ public class FirstPersonShieldRenderer {
         }
         float push = ClientShieldState.punchAnim * 0.20f;
         float baseY = 0.07f - (1f - ease) * 0.80f;   // 昨晚的高度
-        float baseZ = -0.90f + (1f - ease) * 0.30f;  // 昨晚的距离
+        float baseZ = -0.90f + (1f - ease) * 0.75f;  // 收盾时向后放
 
         pose.translate(baseX + bobX, baseY + bobY, baseZ - push);
         if (side > 0f) {
