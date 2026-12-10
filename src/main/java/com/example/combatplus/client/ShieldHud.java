@@ -11,10 +11,26 @@ import net.minecraft.network.chat.Component;
 /** 体力条 + 观察窗血量，只在架设状态显示 */
 public class ShieldHud {
 
+    /** 长按进度条（开盾/卸盾） */
+    private static void renderHoldBar(GuiGraphics g) {
+        if (com.example.combatplus.client.ShieldHoldState.progress <= 0) {
+            return;
+        }
+        float ratio = com.example.combatplus.client.ShieldHoldState.ratio();
+        int w = 120, h = 6;
+        int cx = (g.guiWidth() - w) / 2;
+        int cy = g.guiHeight() - 60;
+        g.fill(cx - 1, cy - 1, cx + w + 1, cy + h + 1, 0xCC000000);
+        int color = com.example.combatplus.client.ShieldHoldState.mode == 1 ? 0xFF55FF55 : 0xFFFFAA33;
+        g.fill(cx, cy, cx + (int) (w * ratio), cy + h, color);
+    }
+
+
     private static final int BAR_WIDTH = 120;
     private static final int BAR_HEIGHT = 6;
 
     public static void render(GuiGraphics graphics) {
+        renderHoldBar(graphics);
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || !ClientShieldState.deployed) {
             return;
