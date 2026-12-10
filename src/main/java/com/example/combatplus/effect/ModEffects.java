@@ -20,7 +20,7 @@ public class ModEffects {
             REGISTER.register("blast_suit",
                     () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x2B4C7E) {});
 
-    /** 僵直：无法移动、跳跃、攻击、使用物品 */
+    /** 僵直：盾击命中，无法移动/跳跃/攻击/使用物品 */
     public static final DeferredHolder<MobEffect, MobEffect> STUN =
             REGISTER.register("stun", () -> new MobEffect(MobEffectCategory.HARMFUL, 0x404850) {
                 {
@@ -29,6 +29,19 @@ public class ModEffects {
                             -1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
                     addAttributeModifier(Attributes.JUMP_STRENGTH,
                             ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "stun_jump"),
+                            -1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                }
+            });
+
+    /** 被钩爪命中：拉拽期间完全僵直 */
+    public static final DeferredHolder<MobEffect, MobEffect> HOOKED =
+            REGISTER.register("hooked", () -> new MobEffect(MobEffectCategory.HARMFUL, 0xAA2222) {
+                {
+                    addAttributeModifier(Attributes.MOVEMENT_SPEED,
+                            ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "hooked_slow"),
+                            -1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                    addAttributeModifier(Attributes.JUMP_STRENGTH,
+                            ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "hooked_jump"),
                             -1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
                 }
             });
