@@ -137,7 +137,7 @@ public class FirstPersonShieldRenderer {
 
         // 观察窗区域不画任何东西 → 真正镂空，能看到外面
         // 先把所有不透明部件画完
-        ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f, 4.8f, 5.0f, -1.4f, halfAngle);
+        ShieldMesh.drawBodyWithHole(vc, m, light, ov, 0.16f, 0.26f, 0.55f, 5.4f, 6.6f, 2.5f, halfAngle);
         ShieldMesh.drawShoulders(vc, m, light, ov, 0.20f, 0.32f, 0.62f);
         ShieldMesh.drawGrille(vc, m, light, ov);
         ShieldMesh.drawDetails(vc, m, light, ov, 0.16f, 0.26f, 0.55f);
@@ -145,7 +145,7 @@ public class FirstPersonShieldRenderer {
         // 最后画半透明玻璃，避免中途切换 RenderType 打乱 BufferBuilder
         VertexConsumer glass = buffer.getBuffer(RenderType.entityTranslucent(TEX));
         float hpRatio = Math.max(0f, Math.min(1f, ClientShieldState.windowHp / 150f));
-        ShieldMesh.drawGlass(glass, m, light, ov, 4.8f, -1.4f, 5.0f, hpRatio);
+        ShieldMesh.drawGlass(glass, m, light, ov, 5.4f, 2.5f, 6.6f, hpRatio);
 
         pose.popPose();
     }
