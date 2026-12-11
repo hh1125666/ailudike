@@ -23,6 +23,9 @@ import com.example.combatplus.util.ShieldUtil;
 @EventBusSubscriber(modid = CombatPlus.MODID)
 public class ShieldTickEvents {
 
+    private static final ResourceLocation STEP_MOD_ID =
+            ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "shield_step");
+
     private static final ResourceLocation JUMP_MOD_ID =
             ResourceLocation.fromNamespaceAndPath(CombatPlus.MODID, "shield_jump");
 
@@ -37,6 +40,8 @@ public class ShieldTickEvents {
         tickCooldownAndLock(player, data);
         tickStamina(player, data);
         tickJumpLimit(player, data);
+        tickStepHeight(player, data);
+        tickFrozenEffects(player, data);
         tickDash(player, data);
         tickHandSwitch(player, data);
 
@@ -181,6 +186,48 @@ public class ShieldTickEvents {
                                 .withStyle(ChatFormatting.RED), true);
                 return;
             }
+        }
+    }
+
+    /** 持盾时能直接上一格台阶 */
+    private static void tickStepHeight(Player player, ShieldData data) {
+        AttributeInstance step = player.getAttribute(Attributes.STEP_HEIGHT);
+        if (step == null) {
+            return;
+        }
+        boolean has = step.getModifier(STEP_MOD_ID) != null;
+        boolean want = data.deployed;
+        if (want && !has) {
+            step.addTransientModifier(new AttributeModifier(STEP_MOD_ID, 0.4D,
+                    AttributeModifier.Operation.ADD_VALUE));
+        } else if (!want && has) {
+            step.removeModifier(STEP_MOD_ID);
+        }
+    }
+
+    /** 防爆套装期间冻结负面效果，套装消失后按原剩余时长恢复 */
+    private static void tickFrozenEffects(Player player, ShieldData data) {
+        boolean hasSuit = player.hasEffect(ModEffects.BLAST_SUIT);
+
+        if (hasSuit) {
+            java.util.List<MobEffectInstance> toFreeze = new java.util.ArrayList<>();
+            for (MobEffectInstance inst : player.getActiveEffects()) {
+                if (inst.getEffect().value().getCategory()
+                        == net.minecraft.world.effect.MobEffectCategory.HARMFUL) {
+                    toFreeze.add(inst);
+                }
+            }
+            for (MobEffectInstance inst : toFreeze) {
+                data.frozenEffects.put(inst.getEffect(),
+                        new int[]{inst.getDuration(), inst.getAmplifier()});
+                player.removeEffect(inst.getEffect());
+            }
+        } else if (!data.frozenEffects.isEmpty()) {
+            for (var e : data.frozenEffects.entrySet()) {
+                player.addEffect(new MobEffectInstance(e.getKey(), e.getValue()[0], e.getValue()[1],
+                        false, true, true));
+            }
+            data.frozenEffects.clear();
         }
     }
 }
