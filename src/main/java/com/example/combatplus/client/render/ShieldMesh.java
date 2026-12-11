@@ -44,7 +44,7 @@ public final class ShieldMesh {
     /** 主体弧面，但观察窗区域挖空（第一人称用，能看到外面） */
     public static void drawBodyWithHole(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                         float r, float g, float b) {
-        drawBodyWithHole(vc, m, light, overlay, r, g, b, 4.6f, 6.6f, 3.0f, HALF_ANGLE);
+        drawBodyWithHole(vc, m, light, overlay, r, g, b, 5.4f, 6.6f, 2.5f, HALF_ANGLE);
     }
 
     /** 可指定窗口尺寸 */
@@ -206,9 +206,10 @@ public final class ShieldMesh {
     public static void drawDetails(VertexConsumer vc, Matrix4f m, int light, int overlay,
                                    float r, float g, float b) {
         // 中央竖向脊线（略凸出）
-        for (int i = 0; i < 3; i++) {
-            float y0 = -6.0f + i * 4.2f;
-            float y1 = y0 + 3.6f;
+        // 脊线只在观察窗下方（窗口占 3.0~6.6），避免挡住视线
+        for (int i = 0; i < 2; i++) {
+            float y0 = -6.0f + i * 3.4f;
+            float y1 = y0 + 3.0f;
             quad(vc, m, light, overlay, r * 1.5f, g * 1.5f, b * 1.5f,
                     -0.28f, y1, -THICK - 0.22f, 0.28f, y1, -THICK - 0.22f,
                     0.28f, y0, -THICK - 0.22f, -0.28f, y0, -THICK - 0.22f);
