@@ -114,7 +114,7 @@ public class FirstPersonShieldRenderer {
             ClientShieldState.punchAnim = 0f;
         }
         float push = ClientShieldState.punchAnim * 0.20f;
-        float baseY = 0.07f - (1f - ease) * 0.80f;   // 昨晚的高度
+        float baseY = -0.60f - (1f - ease) * 0.70f;   // 下移，让窗口落在视平线
         float baseZ = -0.90f;   // 固定在身前展开
 
         pose.translate(baseX + bobX, baseY + bobY, baseZ - push);
