@@ -69,15 +69,18 @@ public final class GrappleManager {
             Vec3 op = owner.position();
             double dx = op.x - tp.x;
             double dz = op.z - tp.z;
+            double dyFull = op.y - tp.y;
             double dist = Math.sqrt(dx * dx + dz * dz);
-            if (dist <= ARRIVE) {
+            // 到位判定用三维距离，否则目标在正下方会被误判为已到位
+            double dist3 = Math.sqrt(dx * dx + dyFull * dyFull + dz * dz);
+            if (dist3 <= ARRIVE) {
                 release(targetId, target);
                 continue;
             }
 
             // 水平牵引；前方有障碍就抬升翻越
-            double nx = dx / dist * Math.min(STEP, dist - ARRIVE);
-            double nz = dz / dist * Math.min(STEP, dist - ARRIVE);
+            double nx = dist > 0.01D ? dx / dist * Math.min(STEP, dist) : 0;
+            double nz = dist > 0.01D ? dz / dist * Math.min(STEP, dist) : 0;
 
             // 垂直靠拢：目标比玩家高就往下拽，比玩家低就往上提
             double dy = op.y - tp.y;
@@ -91,7 +94,8 @@ public final class GrappleManager {
                 target.setPos(tp.x + nx, tp.y + ny, tp.z + nz);
                 target.setDeltaMovement(0, 0, 0);
             } else {
-                double lift = 0.62D;
+                // 被挡住：先试着抬高越过；如果是往上拉（dy > 0），抬得更高
+                double lift = Math.max(0.62D, ny > 0 ? ny : 0);
                 var upAhead = target.getBoundingBox().move(nx, lift, nz);
                 if (target.level().noCollision(target, upAhead)) {
                     target.setPos(tp.x + nx, tp.y + lift, tp.z + nz);
