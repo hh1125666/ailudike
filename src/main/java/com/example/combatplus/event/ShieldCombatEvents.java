@@ -47,6 +47,12 @@ public class ShieldCombatEvents {
         DamageSource source = event.getSource();
         float amount = event.getAmount();
 
+        // 防爆套装：所有伤害 -30%
+        if (player.hasEffect(ModEffects.BLAST_SUIT)) {
+            amount *= 0.7F;
+            event.setAmount(amount);
+        }
+
         // ---- 1. 元素伤害：无视无敌，只减伤 50% ----
         if (ShieldUtil.isElemental(source)) {
             event.setAmount(amount * 0.5F);
