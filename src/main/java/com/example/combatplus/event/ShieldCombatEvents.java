@@ -2,6 +2,7 @@ package com.example.combatplus.event;
 
 import com.example.combatplus.CombatPlus;
 import com.example.combatplus.item.ShieldData;
+import com.example.combatplus.effect.ModEffects;
 import com.example.combatplus.util.ShieldUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
