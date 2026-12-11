@@ -36,6 +36,10 @@ public class ShieldData {
     public int windowHp = WINDOW_MAX_HP;
     public int stamina = MAX_STAMINA;
     public int cooldown;
+    /** 防爆套装期间被冻结的负面效果：效果 → {剩余时长, 等级} */
+    public final java.util.Map<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>, int[]> frozenEffects
+            = new java.util.HashMap<>();
+
     public int dashCooldown;
     public int bashCooldown;
     /** 冲刺剩余 tick（>0 表示正在冲撞） */
