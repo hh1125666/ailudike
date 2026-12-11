@@ -79,10 +79,17 @@ public final class GrappleManager {
             double nx = dx / dist * Math.min(STEP, dist - ARRIVE);
             double nz = dz / dist * Math.min(STEP, dist - ARRIVE);
 
-            var ahead = target.getBoundingBox().move(nx, 0, nz);
+            // 垂直靠拢：目标比玩家高就往下拽，比玩家低就往上提
+            double dy = op.y - tp.y;
+            double ny = 0;
+            if (Math.abs(dy) > 0.4D) {
+                ny = Math.signum(dy) * Math.min(0.55D, Math.abs(dy) - 0.3D);
+            }
+
+            var ahead = target.getBoundingBox().move(nx, ny, nz);
             if (target.level().noCollision(target, ahead)) {
-                target.setPos(tp.x + nx, tp.y, tp.z + nz);
-                target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
+                target.setPos(tp.x + nx, tp.y + ny, tp.z + nz);
+                target.setDeltaMovement(0, 0, 0);
             } else {
                 double lift = 0.62D;
                 var upAhead = target.getBoundingBox().move(nx, lift, nz);
