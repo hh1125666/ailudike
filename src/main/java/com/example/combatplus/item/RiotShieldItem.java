@@ -49,10 +49,8 @@ public class RiotShieldItem extends Item {
             return InteractionResultHolder.pass(stack);
         }
         if (level.isClientSide) {
-            // 客户端：架设中右键即冲刺，播前顶动画
-            if (com.example.combatplus.net.ClientShieldState.deployed) {
-                com.example.combatplus.net.ClientShieldState.punchAnim = 1f;
-            }
+            // 客户端：播前顶动画（服务端为空实现）
+            com.example.combatplus.util.ClientFxBridge.PUNCH_FX.run();
             return InteractionResultHolder.success(stack);
         }
         handleUse(player);
