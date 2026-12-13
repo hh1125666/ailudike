@@ -74,7 +74,12 @@ public class ShieldCombatEvents {
                 event.setCanceled(true);
                 return;
             }
-            // 2b. 正面扇形免疫
+            // 2b. 观察窗碎了之后，正面不再免疫（头部暴露）
+            if (data.windowBroken()) {
+                return;   // 直接吃伤害
+            }
+
+            // 2c. 正面扇形免疫
             boolean sideGuard = player.isSprinting();   // 跑步侧盾：只护右侧
             boolean guarded = source.getDirectEntity() != null && (sideGuard
                     ? ShieldUtil.inRightSector(player, source.getDirectEntity(), 100.0D)
@@ -83,7 +88,7 @@ public class ShieldCombatEvents {
                 event.setCanceled(true);
                 return;
             }
-            // 2c. 无明确实体来源（环境伤害、近战无直接实体）也按正面处理
+            // 2d. 无明确实体来源（环境伤害、近战无直接实体）也按正面处理
             if (source.getDirectEntity() == null) {
                 event.setCanceled(true);
                 return;
