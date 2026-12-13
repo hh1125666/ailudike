@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -74,9 +75,13 @@ public class ShieldCombatEvents {
                 event.setCanceled(true);
                 return;
             }
-            // 2b. 观察窗碎了之后，正面不再免疫（头部暴露）
+            // 2b. 观察窗碎了：只有打中头部才吃伤害，身体仍然免疫
             if (data.windowBroken()) {
-                return;   // 直接吃伤害
+                if (hitsHead(player, source)) {
+                    return;   // 头部暴露，正常受伤
+                }
+                event.setCanceled(true);   // 打身体仍然免疫
+                return;
             }
 
             // 2c. 正面扇形免疫
@@ -142,5 +147,28 @@ public class ShieldCombatEvents {
         }
         player.displayClientMessage(
                 Component.translatable("msg.combatplus.window_broken").withStyle(ChatFormatting.DARK_RED), true);
+    }
+
+    /** 判断这次伤害是否打在头部 */
+    private static boolean hitsHead(Player player, DamageSource source) {
+        double headY = player.getY() + player.getEyeHeight() - 0.28;
+        Entity direct = source.getDirectEntity();
+
+        if (direct != null) {
+            // 投射物：当前位置是否在头部高度附近
+            return direct.getY() >= headY;
+        }
+
+        Entity attacker = source.getEntity();
+        if (attacker != null) {
+            // 近战：攻击者视线是否对准玩家头部
+            Vec3 eye = attacker.getEyePosition();
+            Vec3 toHead = player.getEyePosition().subtract(eye);
+            if (toHead.lengthSqr() < 1.0E-6) {
+                return true;
+            }
+            return attacker.getLookAngle().normalize().dot(toHead.normalize()) > 0.82D;
+        }
+        return false;
     }
 }
